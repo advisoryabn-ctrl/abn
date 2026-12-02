@@ -326,6 +326,58 @@ body[data-pg=home] main{max-width:1560px}
 .cleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mute)}
 .cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 }
+@media(max-width:999px){
+body{background:#F4F1EB}
+.top{background:none;color:var(--ink);padding-bottom:14px}
+.top .bgN{display:none}
+.brand b{color:var(--navy)}
+.brand small{color:#8A6A1F}
+.avatar{background:#fff;border:1px solid var(--line);color:var(--navy)}
+.hello p{color:var(--mute)}
+.hello h1{color:var(--navy)}
+main{margin-top:0}
+.tabs{background:var(--navy);border-top:0}
+.tabs button{color:#AEBBD0}
+.tabs button.on{color:#fff}
+.tabs svg{stroke:#9DB0CC}
+.tabs .badge[style]{background:rgba(255,255,255,.22)!important}
+.kps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kp small{display:block;color:var(--mute);font-size:12.5px}
+.kp b{display:block;font-size:28px;font-weight:500;color:var(--navy);line-height:1.35}
+.kp span{font-size:12px;color:var(--mute)}
+.kp.hi{grid-column:1/-1;background:var(--navy);border-color:var(--navy);order:-1}
+.kp.hi small,.kp.hi span{color:#C9D5E6}
+.kp.hi b{color:var(--gold)}
+.dhp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.dhp h2{font-size:15.5px;font-weight:700}
+.dhp .lnk{font-size:13px;color:#8A6A1F}
+.mr{padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mr:last-child{border-bottom:0;padding-bottom:2px}
+.mr b{font-size:14.5px;font-weight:600;line-height:1.5}
+.mr small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.mr .bar{width:84px;display:inline-block;margin:0 0 0 8px;vertical-align:middle;background:#EDE8DC}
+#dhSteps{display:none}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.cg .wd{font-size:11.5px;color:var(--mute);text-align:center}
+.cc{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff}
+.cc>b{font-size:13px;font-weight:600}
+.cc.we{background:#FAF8F3}
+.cc.tod{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cc.pick{background:var(--navy);border-color:var(--navy)}
+.cc.pick>b{color:#fff}
+.cds{display:flex;gap:3px;min-height:6px}
+.cds i{width:6px;height:6px;border-radius:50%}
+.cds .h{background:var(--navy)}
+.cc.pick .cds .h{background:#fff}
+.cds .d{background:#E9C46A}
+.cds .l{background:#E5484D}
+.cds .r{background:#3FA36B}
+.cday{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.cday>b{font-size:13.5px}
+.cleg{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--mute)}
+.cleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px}
+}
 @media(min-width:1000px) and (max-width:1279px){
 .dh{grid-template-columns:minmax(0,1fr)}
 .kps{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -1125,7 +1177,7 @@ function alertRows(){
   return a;
 }
 function vHome(){
-  if(isDesk())return vHomeDesk();
+  return vHomeDesk();
   const all=S.works,active=all.filter(w=>!['done','rej','can'].includes(statusOf(w))),late=active.filter(w=>statusOf(w)==='late');
   const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);
   const doneM=all.filter(w=>statusOf(w)==='done'&&doneAt(w)>=ms.getTime()).length;
@@ -1542,7 +1594,7 @@ async function loadDeskRem(){
   if(error)return;DH.rem=data||[];const el=$('#dhCal');if(el)el.innerHTML=dhCal();
 }
 function dhCal(){
-  const ym=DH.cal||ymNow(),[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay(),t=todayISO(),ev={};
+  const ym=DH.cal||ymNow(),[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay(),t=todayISO(),ev={},mob=!isDesk();
   const add=(d,o)=>{(ev[d]=ev[d]||[]).push(o)};
   S.works.forEach(w=>{
     if(w.cancelled_at||w.deleted_at)return;
@@ -1550,14 +1602,16 @@ function dhCal(){
     if(!['done','rej','can'].includes(statusOf(w))){const k=keyDate(w);if(k!=='9'&&k.slice(0,7)===ym)add(+k.slice(8,10),{c:k<t?'l':'d',l:isFlow(w)?(FL[eff(w).stage]||'موعد'):'تسليم',t:w.title,id:w.id})}
   });
   (DH.rem||[]).forEach(r=>{if(r.day>=1&&r.day<=dim)add(+r.day,{c:'r',l:r.title,t:'تنبيه شهري يوصل الساعة '+hrLbl(r.hour??8)+(r.early===false?'':'، ومعه تنبيه مبكر قبله بيومين')})});
+  const dsel=DH.day&&DH.day<=dim?DH.day:(ym===t.slice(0,7)?+t.slice(8,10):0);
   let cells='';for(let i=0;i<first;i++)cells+='<div></div>';
   for(let d=1;d<=dim;d++){const iso=ym+'-'+pad(d),wd=(first+d-1)%7,e=ev[d]||[];
-    cells+=`<div class="cc${iso===t?' tod':''}${wd>=5?' we':''}"><b>${d}</b>${e.slice(0,3).map(x=>`<span class="ce ${x.c}"${x.id?` data-open="${esc(x.id)}"`:''} title="${esc(x.l+' — '+x.t)}">${esc(x.id?x.l+': '+x.t:x.l)}</span>`).join('')}${e.length>3?`<span class="meta" style="font-size:11px">+${e.length-3} غيرها</span>`:''}</div>`}
-  return`<div class="row"><h2>تقويم ${MONTHS[m-1]} ${y}</h2><span><button class="lnk" data-act="calprev">الشهر السابق</button> · <button class="lnk" data-act="calnow">اليوم</button> · <button class="lnk" data-act="calnext">الشهر التالي</button></span></div>
-  <div class="cg">${WDAYS.map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div>
+    cells+=mob?`<button class="cc${iso===t?' tod':''}${wd>=5?' we':''}${dsel===d?' pick':''}" data-calday="${d}" aria-label="${d} ${MONTHS[m-1]}${e.length?'، '+e.length+' مواعيد':''}"><b>${d}</b><span class="cds">${e.slice(0,4).map(x=>`<i class="${x.c}"></i>`).join('')}</span></button>`:`<div class="cc${iso===t?' tod':''}${wd>=5?' we':''}"><b>${d}</b>${e.slice(0,3).map(x=>`<span class="ce ${x.c}"${x.id?` data-open="${esc(x.id)}"`:''} title="${esc(x.l+' — '+x.t)}">${esc(x.id?x.l+': '+x.t:x.l)}</span>`).join('')}${e.length>3?`<span class="meta" style="font-size:11px">+${e.length-3} غيرها</span>`:''}</div>`}
+  const dl=ev[dsel]||[],dayHtml=mob&&dsel?`<div class="cday"><b>${dsel} ${MONTHS[m-1]}</b>${dl.length?dl.map(x=>`<div class="al"${x.id?` data-open="${esc(x.id)}"`:''}><b>${esc(x.l)}</b><span>${esc(x.t)}</span></div>`).join(''):'<div class="meta" style="padding:6px 0">ما فيه مواعيد في هذا اليوم.</div>'}</div>`:'';
+  return`<div class="row"><h2>تقويم ${MONTHS[m-1]} ${y}</h2><span><button class="lnk" data-act="calprev">${mob?'السابق':'الشهر السابق'}</button> · <button class="lnk" data-act="calnow">اليوم</button> · <button class="lnk" data-act="calnext">${mob?'التالي':'الشهر التالي'}</button></span></div>
+  <div class="cg">${(mob?['ح','ن','ث','ر','خ','ج','س']:WDAYS).map(x=>`<div class="wd">${x}</div>`).join('')}${cells}</div>${dayHtml}
   <div class="cleg"><span><i style="background:var(--navy)"></i>جلسة</span><span><i style="background:#E9C46A"></i>موعد أو مهلة</span><span><i style="background:#E5484D"></i>موعد فات</span><span><i style="background:#3FA36B"></i>تنبيه شهري (مثل التأمينات)</span></div>`;
 }
-function calGo(d){DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el=$('#dhCal');if(el)el.innerHTML=dhCal()}
+function calGo(d){DH.day=null;DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el=$('#dhCal');if(el)el.innerHTML=dhCal()}
   function vHomeDesk(){
   const all=S.works,act=all.filter(w=>!['done','rej','can'].includes(statusOf(w))),by=k=>act.filter(w=>statusOf(w)===k),late=by('late'),nw=by('new'),pr=by('prog');
   const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);const pm=new Date(ms);pm.setMonth(pm.getMonth()-1);
@@ -1570,18 +1624,20 @@ function calGo(d){DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el=$('#dhCal')
   if(!rows.some(w=>w.id===DH.sel))DH.sel=rows[0]?rows[0].id:null;
   const chip=(k,l,n)=>`<button class="chip ${DH.f===k?'on':''}" data-dhf="${k}">${l} ${n}</button>`;
   const tr=w=>{const p=pctOf(w),st=statusOf(w),u=unreadOf(w.id).length;return`<tr data-open="${esc(w.id)}" data-dsel="${esc(w.id)}" class="${w.id===DH.sel?'sel':''}"><td><b>${esc(w.title)}${u?` <span class="cbadge">💬 ${u}</span>`:''}</b><small>${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):w.code?' · '+esc(w.code):''}</small></td><td>${esc(typeL(w.type))}</td><td>${esc(stageNow(w))}</td><td dir="ltr" style="text-align:right">${dm(keyDate(w))}</td><td style="white-space:nowrap">${bar(p,st,st==='late'?'':'gold')}<span style="font-weight:600;color:#8A6A1F">${p}%</span></td><td><span class="pill ${ST[st].c}">${st==='late'?esc(isFlow(w)?dlText(eff(w)):ST[st].l):ST[st].l}</span></td></tr>`};
+  const mr=w=>{const p=pctOf(w),st=statusOf(w),u=unreadOf(w.id).length;return`<div class="mr" data-open="${esc(w.id)}"><div class="row" style="align-items:flex-start;gap:8px"><b>${esc(w.title)}${u?` <span class="cbadge">💬 ${u}</span>`:''}</b><span class="pill ${ST[st].c}" style="flex:none">${st==='late'?esc(isFlow(w)?dlText(eff(w)):ST[st].l):ST[st].l}</span></div><small>${esc(w.client||'—')} · ${esc(typeL(w.type))}</small><div class="row" style="margin-top:8px;gap:10px"><span class="meta" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(stageNow(w))}${keyDate(w)!=='9'?' · <span dir="ltr">'+dm(keyDate(w))+'</span>':''}</span><span style="flex:none;white-space:nowrap">${bar(p,st,st==='late'?'':'gold')}<b style="font-size:12.5px;color:#8A6A1F">${p}%</b></span></div></div>`};
   const ar=alertRows(),al=x=>`<div class="al" data-open="${esc(x.w.id)}"><b>${esc(x.l)}</b><span>${esc(x.w.title)}</span></div>`;
   const ev=[];all.forEach(w=>{if(!w.cancelled_at&&w.hearing&&w.hearing>=t)ev.push({d:w.hearing,l:'جلسة',w})});act.forEach(w=>{const k=keyDate(w);if(k!=='9'&&k>=t)ev.push({d:k,l:isFlow(w)?(FL[eff(w).stage]||'موعد'):'موعد التسليم',w})});ev.sort((a,b)=>a.d.localeCompare(b.d));
   const tc={};act.forEach(w=>{tc[w.type]=(tc[w.type]||0)+1});const tk=Object.keys(tc).sort((a,b)=>tc[b]-tc[a]),cols=['#0B2545','#C9A24A','#5B7DB1','#D9D2C5','#147D45'];let off=25;
   const don=tk.map((k,i)=>{const p=tc[k]/act.length*100,c=`<circle cx="21" cy="21" r="15.915" fill="none" stroke="${cols[i%5]}" stroke-width="6" stroke-dasharray="${p.toFixed(2)} ${(100-p).toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}"/>`;off-=p;return c}).join('');
   const an=[...S.anns].sort((a,b)=>tsMs(b.created_at)-tsMs(a.created_at))[0];
+  const alc=ar.length?`<div class="dhp" style="border-inline-start:4px solid var(--red)"><h2>يحتاج إجراء</h2><div style="margin-top:4px">${ar.slice(0,6).map(al).join('')}</div></div>`:'';
   if(Date.now()-DH.at>15000){DH.at=Date.now();setTimeout(loadDeskAct,0);setTimeout(loadDeskRem,0)}
   return`<div class="dh"><div class="kps">${kp('متوسط الإنجاز',avg+'%','للأعمال القائمة')+kp('أعمال قائمة',act.length,dueW?dueW+' موعدها هذا الأسبوع':'ما فيه مواعيد هذا الأسبوع',dueW?'#B45309':'')+kp('أُنجزت هذا الشهر',doneM,'الشهر الماضي: '+doneP,'','hi')+kp('متأخرة عن موعدها',late.length,late.length?'تحتاج متابعة':'ما فيه تأخير',late.length?'var(--red)':'var(--green)')+kp('لم تبدأ',nw.length,'قيد التنفيذ: '+pr.length)}</div>
-  <div><div class="dhp"><div class="row"><h2>الأعمال</h2><button class="lnk" data-tab="works">عرض الكل</button></div>
+  <div>${isDesk()?'':alc}<div class="dhp"><div class="row"><h2>الأعمال</h2><button class="lnk" data-tab="works">عرض الكل</button></div>
   <div class="chips" style="margin:12px 0 0">${chip('all','الكل',act.length)+chip('prog','قيد التنفيذ',pr.length)+chip('late','متأخرة',late.length)+chip('new','لم تبدأ',nw.length)}</div>
-  ${rows.length?`<table class="dht"><thead><tr><th>العمل والعميل</th><th>النوع</th><th>المرحلة الحالية</th><th>الموعد</th><th>الإنجاز</th><th>الحالة</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty" style="padding:28px 0">${all.length?'ما فيه أعمال بهذا الفلتر.':'ما فيه أعمال بعد. اضغط «عمل جديد» لإضافة أول عمل.'}</div>`}
+  ${rows.length?!isDesk()?`<div class="mrs">${rows.map(mr).join('')}</div>`:`<table class="dht"><thead><tr><th>العمل والعميل</th><th>النوع</th><th>المرحلة الحالية</th><th>الموعد</th><th>الإنجاز</th><th>الحالة</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty" style="padding:28px 0">${all.length?'ما فيه أعمال بهذا الفلتر.':'ما فيه أعمال بعد. اضغط «عمل جديد» لإضافة أول عمل.'}</div>`}
   <div id="dhSteps">${dhSteps()}</div></div><div class="dhp" id="dhCal">${dhCal()}</div></div>
-  <div>${ar.length?`<div class="dhp" style="border-inline-start:4px solid var(--red)"><h2>يحتاج إجراء</h2><div style="margin-top:4px">${ar.slice(0,6).map(al).join('')}</div></div>`:''}${bkNote()}${gAlert()}${chatAlerts()}
+  <div>${isDesk()?alc:''}${bkNote()}${gAlert()}${chatAlerts()}
   <div class="dhp"><div class="row"><h2>المواعيد القادمة</h2></div>${ev.length?ev.slice(0,5).map(x=>{const[,m,d]=x.d.split('-').map(Number);return`<div class="hear" data-open="${esc(x.w.id)}"><div class="cal"><b>${d}</b><small>${MONTHS[m-1]}</small></div><div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.l)}</b><span class="meta" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.w.title)}</span></div></div>`}).join(''):'<div class="meta" style="padding:10px 0">ما فيه مواعيد قادمة.</div>'}</div>
   ${act.length?`<div class="dhp"><h2>توزيع الأعمال القائمة حسب النوع</h2><div style="display:flex;align-items:center;gap:18px;margin-top:12px"><svg viewBox="0 0 42 42" width="118" height="118" style="flex:none" role="img" aria-label="توزيع الأعمال حسب النوع">${don}<text x="21" y="23.5" text-anchor="middle" font-size="7" font-weight="600" fill="#0B2545">${act.length}</text></svg><div style="flex:1;min-width:0">${tk.map((k,i)=>`<div class="tlr"><i style="background:${cols[i%5]}"></i><span>${esc(typeL(k))}</span><b>${tc[k]}</b></div>`).join('')}</div></div></div>`:''}
   ${an?`<div class="dhp" data-tab="ann" style="cursor:pointer"><div class="row"><h2>آخر التعاميم</h2><span class="meta">${fmtDT(an.created_at)}</span></div><div style="margin-top:10px;padding:10px 12px;background:#FAF6EC;border-inline-start:3px solid var(--gold)"><b style="font-size:14px">${esc(an.title)}</b><p class="meta" style="margin-top:4px;line-height:1.7">${esc((an.body||'').slice(0,120))}${(an.body||'').length>120?'…':''}</p></div></div>`:''}
@@ -1782,7 +1838,7 @@ let armT=null,factT=0;
 const PREVK={offer:'received',accept:'offer',pay:'accepted',expert:'paid',report:'expert',objection:'report'};
 function arm(btn,label,orig,fn){if(btn.classList.contains('arm')){fn();return}btn.classList.add('arm');btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=orig},3000)}
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-calday]');if(!t)return;
   const d=t.dataset;
   if(d.fopen){fOpen(d.fopen,d.fk==='expense'?'expense':'work',d.fname);return}
   if(d.fdel){arm(t,'تأكيد','حذف',()=>fDel(d.fdel,d.fk==='expense'?'expense':'work'));return}
@@ -1794,6 +1850,7 @@ document.addEventListener('click',async e=>{
   if(d.docok){docOk(d.docok);return}
   if(d.docdel){arm(t,'تأكيد','×',()=>docDel(d.docdel));return}
     if(d.dhf){DH.f=d.dhf;renderView();return}
+  if(d.calday){DH.day=+d.calday;const el=$('#dhCal');if(el)el.innerHTML=dhCal();return}
   if(d.men){menAdd(d.men);return}
   if(d.ty){S.ty=d.ty;drawList();return}
   if(d.yr){const b=t.classList.contains('abtn');S.yrs[d.yr]=b;drawList();return}
