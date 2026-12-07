@@ -947,7 +947,7 @@ async function backup(){
     const wk=id=>works.find(w=>w.id===id)||{};
     const dt=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('sv-SE',{timeZone:'Asia/Riyadh'}).slice(0,16)};
     const STT={new:'جديد',prog:'جاري',late:'متأخر',done:'منجز',rej:'مرفوض',can:'ملغي'};
-    const W=works.map(w=>{const fl=isFlow(w),st=Array.isArray(w.steps)?w.steps:[];const r={'الرمز':w.code||'','النوع':(TYPES[w.type]||{}).label||w.type,'العنوان':w.title||'','العميل':w.client||'','المرجع':w.ref||'','الحالة':STT[statusOf(w)]||'','المرحلة':fl?FL[eff(w).stage]||'':st.length?st.filter(x=>x.done).length+' من '+st.length:'','موعد التسليم':w.due||'','الجلسة':w.hearing||'','سبب الإلغاء':w.cancel_reason||'','مهمة الخبير':(w.brief&&w.brief.task)||'','سنوات الخبرة المطلوبة':(w.brief&&w.brief.exp)||'','مبلغ النزاع':w.brief&&w.brief.amount!=null?w.brief.amount:''};
+    const W=works.map(w=>{const fl=isFlow(w),st=Array.isArray(w.steps)?w.steps:[];const r={'الرمز':w.code||'','النوع':(TYPES[w.type]||{}).label||w.type,'العنوان':w.title||'','العميل':w.client||'','المرجع':w.ref||'','الحالة':STT[statusOf(w)]||'','المرحلة':fl?FL[eff(w).stage]||'':st.length?st.filter(x=>x.done).length+' من '+st.length:'','موعد التسليم':w.due||'','الجلسة':w.hearing||'','سبب الإلغاء':w.cancel_reason||'','مهمة الخبير':(w.brief&&w.brief.task)||'','سنوات الخبرة المطلوبة':(w.brief&&w.brief.exp)||'','ملخص القضية':(w.brief&&w.brief.sum)||'','التسعير':w.brief&&w.brief.price!=null?w.brief.price:'','مبلغ النزاع':w.brief&&w.brief.amount!=null?w.brief.amount:''};
       FDATES.forEach(([k,l])=>{r[l]=(w.flow&&w.flow.dates&&w.flow.dates[k])||(k==='received'?w.received||'':'')});
       r['سبب الرفض']=(w.flow&&w.flow.reason)||'';r['تاريخ الإنجاز']=w.completed_at?String(w.completed_at).slice(0,10):'';r['أضافه']=nm(w.created_by);r['تاريخ الإضافة']=dt(w.created_at);r['في سلة المحذوفات منذ']=dt(w.deleted_at);r['flow']=w.flow?JSON.stringify(w.flow):'';r['steps']=st.length?JSON.stringify(st):'';r['id']=w.id;return r});
     const ST=[],N=[];
@@ -1085,7 +1085,7 @@ const BSZ={s:'صغير',m:'متوسط',b:'كبير'};
 const BTOG=[['visit','فيه وقوف على الموقع'],['eng','فيه جزء غير محاسبي (هندسي/تقدير أعمال)'],['cx','عمل معقّد'],['urg','مستعجل']];
 function briefRead(){
   const v=S.sheet&&S.sheet.bd;if(!v||!$('#b_task'))return;
-  v.task=$('#b_task').value;v.note=$('#b_note').value;v.amount=$('#b_amount').value;v.parties=$('#b_parties').value;v.years=$('#b_years').value;v.exp=$('#b_exp').value;
+  v.task=$('#b_task').value;v.note=$('#b_note').value;v.amount=$('#b_amount').value;v.parties=$('#b_parties').value;v.years=$('#b_years').value;v.exp=$('#b_exp').value;v.sum=$('#b_sum').value;v.price=$('#b_price').value;
 }
 function briefHtml(w){
   if(w.type!=='case')return'';
@@ -1094,7 +1094,8 @@ function briefHtml(w){
     const v=sh.bd,num=(id,l,val,min,ph)=>`<div class="drow"><label>${l}</label><input type="number" inputmode="decimal" min="${min}" step="any" id="${id}" value="${esc(val)}" placeholder="${ph}"></div>`;
     return`<div class="card"><b>بطاقة دراسة الطلب</b>
     <div class="fld" style="margin-top:10px"><label class="lbl">مهمة الخبير (كما كتبها القاضي)</label><textarea class="input" id="b_task" rows="6" maxlength="3000" placeholder="الصق نص المهمة من منصة خبرة">${esc(v.task)}</textarea></div>
-    <div class="card" style="padding:4px 14px">${num('b_exp','سنوات الخبرة المطلوبة',v.exp,1,'—')}${num('b_amount','مبلغ النزاع (ريال)',v.amount,0,'—')}${num('b_parties','عدد الأطراف',v.parties,1,'2')}${num('b_years','عدد السنوات المالية محل النزاع',v.years,1,'1')}</div>
+    <div class="fld"><label class="lbl">ملخص القضية</label><textarea class="input" id="b_sum" rows="4" maxlength="1500" placeholder="وش القضية باختصار: الأطراف وموضوع النزاع">${esc(v.sum)}</textarea></div>
+    <div class="card" style="padding:4px 14px">${num('b_price','التسعير — المبلغ اللي سعّرناها فيه (ريال)',v.price,0,'—')}${num('b_exp','سنوات الخبرة المطلوبة',v.exp,1,'—')}${num('b_amount','مبلغ النزاع (ريال)',v.amount,0,'—')}${num('b_parties','عدد الأطراف',v.parties,1,'2')}${num('b_years','عدد السنوات المالية محل النزاع',v.years,1,'1')}</div>
     <label class="lbl">حجم المستندات والحوالات</label><div class="wrap">${Object.keys(BSZ).map(k=>`<button class="chip ${v.docs===k?'on':''}" data-bsz="${k}">${BSZ[k]}</button>`).join('')}</div>
     <div class="wrap">${BTOG.map(([k,l])=>`<button class="chip ${v[k]?'on':''}" data-btog="${k}">${l}</button>`).join('')}</div>
     <div class="fld"><label class="lbl">ملاحظات الدراسة</label><textarea class="input" id="b_note" rows="2" maxlength="500" placeholder="مثال: نقدّم أو لا، ووش يحتاج">${esc(v.note)}</textarea></div>
@@ -1102,9 +1103,10 @@ function briefHtml(w){
   }
   if(!b)return w.cancelled_at?'':'<button class="abtn alt" data-act="briefedit" style="margin-bottom:12px">+ مهمة الخبير وبطاقة دراسة الطلب</button>';
   const cell=(l,x)=>`<div><small>${l}</small><b>${x}</b></div>`,tags=BTOG.filter(([k])=>b[k]).map(([,l])=>`<span class="pill type">${l}</span>`).join(' ');
-  const info=(b.exp?cell('سنوات الخبرة المطلوبة',b.exp):'')+(b.amount!=null?cell('مبلغ النزاع',nf(b.amount)+' ريال'):'')+(b.docs?cell('حجم المستندات',BSZ[b.docs]||'—'):'')+(b.parties?cell('عدد الأطراف',b.parties):'')+(b.years?cell('السنوات المالية',b.years):'');
+  const info=(b.price!=null?cell('التسعير',(+b.price).toLocaleString('en-US',{maximumFractionDigits:2})+' ريال'):'')+(b.exp?cell('سنوات الخبرة المطلوبة',b.exp):'')+(b.amount!=null?cell('مبلغ النزاع',nf(b.amount)+' ريال'):'')+(b.docs?cell('حجم المستندات',BSZ[b.docs]||'—'):'')+(b.parties?cell('عدد الأطراف',b.parties):'')+(b.years?cell('السنوات المالية',b.years):'');
   return`<div class="card"><div class="row"><b>مهمة الخبير من القاضي</b><button class="chip" data-act="briefedit">تعديل</button></div>
   <div style="white-space:pre-wrap;line-height:1.9;margin:8px 0 4px;max-height:240px;overflow:auto">${b.task?esc(b.task):'<span class="meta">ما انكتبت المهمة.</span>'}</div>
+  ${b.sum?`<b style="display:block;margin-top:10px">ملخص القضية</b><div style="white-space:pre-wrap;line-height:1.9;margin:6px 0 4px;max-height:200px;overflow:auto">${esc(b.sum)}</div>`:''}
   ${info?`<div class="info">${info}</div>`:''}${tags?`<div class="wrap" style="margin-bottom:8px">${tags}</div>`:''}
   ${b.note?`<div class="meta" style="white-space:pre-wrap;line-height:1.7;margin-bottom:8px">ملاحظات: ${esc(b.note)}</div>`:''}
   ${PFLD[w.type]?'<button class="abtn alt" data-act="briefcalc">احسب السعر المقترح من البطاقة</button>':''}
@@ -1113,14 +1115,14 @@ function briefHtml(w){
 function briefEdit(w){
   const b=w.brief&&typeof w.brief==='object'?w.brief:{};
   S.sheet.bedit=true;
-  S.sheet.bd={task:b.task||'',note:b.note||'',amount:b.amount!=null?String(b.amount):'',parties:b.parties?String(b.parties):'',years:b.years?String(b.years):'',exp:b.exp?String(b.exp):'',docs:b.docs||'',visit:!!b.visit,eng:!!b.eng,cx:!!b.cx,urg:!!b.urg};
+  S.sheet.bd={task:b.task||'',note:b.note||'',amount:b.amount!=null?String(b.amount):'',parties:b.parties?String(b.parties):'',years:b.years?String(b.years):'',exp:b.exp?String(b.exp):'',sum:b.sum||'',price:b.price!=null?String(b.price):'',docs:b.docs||'',visit:!!b.visit,eng:!!b.eng,cx:!!b.cx,urg:!!b.urg};
   const el=$('#dBrief');if(el)el.innerHTML=briefHtml(w);
 }
 async function briefSave(w){
   briefRead();const v=S.sheet.bd,n=x=>{const y=parseFloat(x);return isFinite(y)&&y>=0?y:null};
   const b={};
-  const task=v.task.trim().slice(0,3000),note=v.note.trim().slice(0,500),am=n(v.amount),pa=n(v.parties),ye=n(v.years),ex=n(v.exp);
-  if(task)b.task=task;if(note)b.note=note;if(am!=null&&v.amount!=='')b.amount=Math.round(am*100)/100;
+  const task=v.task.trim().slice(0,3000),note=v.note.trim().slice(0,500),am=n(v.amount),pa=n(v.parties),ye=n(v.years),ex=n(v.exp),su=v.sum.trim().slice(0,1500),pr=n(v.price);
+  if(task)b.task=task;if(su)b.sum=su;if(pr!=null&&v.price!=='')b.price=Math.round(pr*100)/100;if(note)b.note=note;if(am!=null&&v.amount!=='')b.amount=Math.round(am*100)/100;
   if(pa)b.parties=Math.max(1,Math.round(pa));if(ye)b.years=Math.max(1,Math.round(ye));if(ex)b.exp=Math.min(60,Math.max(1,Math.round(ex)));
   if(BSZ[v.docs])b.docs=v.docs;BTOG.forEach(([k])=>{if(v[k])b[k]=true});
   const empty=!Object.keys(b).length;
@@ -1328,7 +1330,7 @@ function openWorkForm(id){
   S.sheet={kind:'form',id:id||null,type:t,flow:w?isFlow(w):true,steps:w?null:[...stepsFor(t)]};
   openSheet(`<div class="row" style="margin-bottom:14px"><h2 style="font-size:18px">${w?'تعديل بيانات العمل':'عمل جديد'}</h2><button class="x" data-act="close">×</button></div>
   <form class="f" id="wf">
-   ${w?'':'<label class="lbl">نوع العمل</label><div class="wrap" id="ftypes"></div><div id="fbrief"><div class="fld"><label class="lbl">مهمة الخبير (كلام الشيخ)</label><textarea name="task" rows="5" maxlength="3000" placeholder="الصق نص المهمة من منصة خبرة"></textarea></div><div class="fld"><label class="lbl">عدد سنوات الخبرة المطلوبة</label><input type="number" inputmode="numeric" name="exp" min="1" max="60" step="1" placeholder="مثال: 10"></div></div>'}
+   ${w?'':'<label class="lbl">نوع العمل</label><div class="wrap" id="ftypes"></div><div id="fbrief"><div class="fld"><label class="lbl">مهمة الخبير (كلام الشيخ)</label><textarea name="task" rows="5" maxlength="3000" placeholder="الصق نص المهمة من منصة خبرة"></textarea></div><div class="fld"><label class="lbl">عدد سنوات الخبرة المطلوبة</label><input type="number" inputmode="numeric" name="exp" min="1" max="60" step="1" placeholder="مثال: 10"></div><div class="fld"><label class="lbl">ملخص القضية</label><textarea name="sum" rows="4" maxlength="1500" placeholder="وش القضية باختصار: الأطراف وموضوع النزاع"></textarea></div><div class="fld"><label class="lbl">التسعير — المبلغ اللي سعّرناها فيه (ريال)</label><input type="number" inputmode="decimal" name="price" min="0" step="any" placeholder="تقدر تتركه فاضي وتعبّيه بعدين"></div></div>'}
    <div class="fld"><label class="lbl">عنوان العمل</label><input name="title" required maxlength="120" value="${esc(w?.title)}" placeholder="مثال: تقرير خبرة محاسبية – شركة ..."></div>
    <div class="fld"><label class="lbl">العميل / الجهة</label><input name="client" maxlength="120" value="${esc(w?.client)}"></div>
    <div class="fld"><label class="lbl">رقم القضية / المرجع</label><input name="ref" maxlength="40" value="${esc(w?.ref)}"></div>
@@ -1358,8 +1360,8 @@ async function submitWork(e,w){
   btn.disabled=true;
   if(w){if(await updateWork(w.id,data)){toast('تم الحفظ');openDetail(w.id)}else btn.disabled=false}
   else{
-    const br={},bt=String(f.get('task')||'').trim().slice(0,3000),be=parseInt(f.get('exp'),10);if(bt)br.task=bt;if(be>0)br.exp=Math.min(60,be);
-    const row=fl?{...data,type:'case',steps:[],notes:[],flow:{stage:'offer',dates:{}},...(bt||br.exp?{brief:{...br,by:myId(),at:new Date().toISOString()}}:{})}:{...data,type:S.sheet.type,steps:S.sheet.steps.map(t=>({t,done:false})),notes:[]};
+    const br={},bt=String(f.get('task')||'').trim().slice(0,3000),be=parseInt(f.get('exp'),10);if(bt)br.task=bt;if(be>0)br.exp=Math.min(60,be);const bs=String(f.get('sum')||'').trim().slice(0,1500),bp=parseFloat(f.get('price'));if(bs)br.sum=bs;if(isFinite(bp)&&bp>=0&&String(f.get('price')||'')!=='')br.price=Math.round(bp*100)/100;
+    const row=fl?{...data,type:'case',steps:[],notes:[],flow:{stage:'offer',dates:{}},...(Object.keys(br).length?{brief:{...br,by:myId(),at:new Date().toISOString()}}:{})}:{...data,type:S.sheet.type,steps:S.sheet.steps.map(t=>({t,done:false})),notes:[]};
     const {error}=await sb.from('works').insert(row);
     if(error){toast('تعذر الإضافة');btn.disabled=false;return}
     toast('تمت إضافة العمل');closeSheet();load();
