@@ -326,6 +326,11 @@ body[data-pg=home] main{max-width:1560px}
 .cleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mute)}
 .cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 }
+.panel,.fvp{background:#F4F1EB}
+.input,.f input,.f select,.f textarea,.drow input{border-color:#C6CEDB}
+.bx{background:#FAF8F3;border:1px solid #E3DCCB;border-radius:12px;padding:10px 12px;white-space:pre-wrap;line-height:1.9;overflow:auto}
+.blb{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin:12px 0 6px}
+#dBrief .info div{background:#FAF8F3;border:1px solid #E3DCCB}
 @media(max-width:999px){
 body{background:#F4F1EB}
 .top{background:none;color:var(--ink);padding-bottom:14px}
@@ -422,7 +427,7 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 <div id="toast"></div>
 
 <script>
-const APP_V='2026.12.07.1';
+const APP_V='2026.12.07.2';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -1105,8 +1110,8 @@ function briefHtml(w){
   const cell=(l,x)=>`<div><small>${l}</small><b>${x}</b></div>`,tags=BTOG.filter(([k])=>b[k]).map(([,l])=>`<span class="pill type">${l}</span>`).join(' ');
   const info=(b.price!=null?cell('التسعير',(+b.price).toLocaleString('en-US',{maximumFractionDigits:2})+' ريال'):'')+(b.exp?cell('سنوات الخبرة المطلوبة',b.exp):'')+(b.amount!=null?cell('مبلغ النزاع',nf(b.amount)+' ريال'):'')+(b.docs?cell('حجم المستندات',BSZ[b.docs]||'—'):'')+(b.parties?cell('عدد الأطراف',b.parties):'')+(b.years?cell('السنوات المالية',b.years):'');
   return`<div class="card"><div class="row"><b>مهمة الخبير من القاضي</b><button class="chip" data-act="briefedit">تعديل</button></div>
-  <div style="white-space:pre-wrap;line-height:1.9;margin:8px 0 4px;max-height:240px;overflow:auto">${b.task?esc(b.task):'<span class="meta">ما انكتبت المهمة.</span>'}</div>
-  ${b.sum?`<b style="display:block;margin-top:10px">ملخص القضية</b><div style="white-space:pre-wrap;line-height:1.9;margin:6px 0 4px;max-height:200px;overflow:auto">${esc(b.sum)}</div>`:''}
+  <div class="bx" style="margin:10px 0 4px;max-height:240px">${b.task?esc(b.task):'<span class="meta">ما انكتبت المهمة.</span>'}</div>
+  ${b.sum?`<span class="blb">ملخص القضية</span><div class="bx" style="max-height:200px">${esc(b.sum)}</div>`:''}
   ${info?`<div class="info">${info}</div>`:''}${tags?`<div class="wrap" style="margin-bottom:8px">${tags}</div>`:''}
   ${b.note?`<div class="meta" style="white-space:pre-wrap;line-height:1.7;margin-bottom:8px">ملاحظات: ${esc(b.note)}</div>`:''}
   ${PFLD[w.type]?'<button class="abtn alt" data-act="briefcalc">احسب السعر المقترح من البطاقة</button>':''}
