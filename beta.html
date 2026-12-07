@@ -326,6 +326,31 @@ body[data-pg=home] main{max-width:1560px}
 .cleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mute)}
 .cleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 }
+.mwrap{display:none}
+@media(min-width:1000px){
+.mwrap{display:inline-block;position:relative;margin-inline-start:12px;vertical-align:middle;font-size:14px;font-weight:400}
+.mchip{font-size:13.5px;font-weight:600;color:#8A6A1F;background:#fff;border:1px solid #E3DCCB;border-radius:999px;padding:6px 14px;line-height:1.4;white-space:nowrap}
+.mchip:hover,.mchip[aria-expanded=true]{border-color:var(--gold);background:#FBF7EC}
+#achMenu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:60;width:290px;max-height:400px;overflow:auto;background:#fff;border:1px solid #E3DCCB;border-radius:14px;box-shadow:0 12px 32px rgba(11,37,69,.16);padding:6px}
+#achMenu .amh{font-size:12px;font-weight:700;color:var(--mute);padding:8px 10px 6px}
+#achMenu button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;border-radius:9px;text-align:start;color:var(--ink)}
+#achMenu button:hover{background:#FAF8F3}
+#achMenu em{font-style:normal;font-size:11.5px;color:#8A6A1F;background:#FBF3DC;border-radius:999px;padding:1px 8px;margin-inline-start:6px}
+#achMenu b{font-size:12.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+#achMenu b.has{color:var(--navy)}
+}
+.anav{display:flex;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.anav .lnk{font-size:13px;font-weight:600;color:#8A6A1F}
+.achn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.achn>div{background:#fff;border:1px solid #E3DCCB;border-radius:14px;padding:12px 14px}
+.achn b{display:block;font-size:26px;font-weight:600;color:var(--navy);line-height:1.3;font-variant-numeric:tabular-nums}
+.achn small{display:block;font-size:12.5px;color:var(--mute)}
+.achn em{display:block;font-style:normal;font-size:11.5px;font-weight:600;margin-top:3px}
+.achn em.up{color:var(--green)}
+.achn em.dn{color:var(--red)}
+.achn em.eq{color:var(--mute)}
+.srow>i.ad{font-style:normal;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.achn{grid-template-columns:1fr 1fr}}
 .panel,.fvp{background:#F4F1EB}
 .ic{width:18px;height:18px;flex:none}
 .sgh{font-size:12.5px;font-weight:700;color:var(--mute);margin:18px 6px 8px}
@@ -444,7 +469,7 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 <div id="toast"></div>
 
 <script>
-const APP_V='2026.12.07.3';
+const APP_V='2026.12.07.4';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -1070,7 +1095,7 @@ function renderTop(){
   document.body.dataset.pg=S.tab;
   const h=new Date().getHours();const first=(S.me?.full_name||'').split(' ')[0];
   const head={home:[(h<12?'صباح الخير':'مساء الخير')+(first?'، '+(S.me?.title?S.me.title+' ':'')+first:''),fmtD(todayISO())],works:['الأعمال والقضايا','تابع إنجاز كل عملية بمراحلها'],ann:['التواصل','تعاميم الإدارة ومحادثة عامة لكل المكتب'],tasks:['مهامي','قائمة خاصة بك، ما يشوفها غيرك'],exp:['العهد','سجّل العهدة وأرفق فاتورتها']}[S.tab];
-  $('#top').innerHTML=`<div class="bgN">N</div><div class="brand"><div class="logo">N</div><div><b>ABN</b><small>for professional advisory</small></div><button class="qkb" data-act="qk" aria-label="بحث سريع">🔍 بحث سريع <kbd>Ctrl K</kbd></button><button class="avatar setb" data-act="account" aria-label="الإعدادات">⚙️ الإعدادات</button></div><div class="hello"><p>${esc(head[1])}</p><h1>${esc(head[0])}</h1></div>`;
+  $('#top').innerHTML=`<div class="bgN">N</div><div class="brand"><div class="logo">N</div><div><b>ABN</b><small>for professional advisory</small></div><button class="qkb" data-act="qk" aria-label="بحث سريع">🔍 بحث سريع <kbd>Ctrl K</kbd></button><button class="avatar setb" data-act="account" aria-label="الإعدادات">⚙️ الإعدادات</button></div><div class="hello"><p>${esc(head[1])}</p><h1>${esc(head[0])}${S.tab==='home'&&S.loaded?achChip():''}</h1></div>`;
   $('#fab').classList.toggle('hidden',!(S.loaded&&S.tab!=='tasks'&&(S.tab!=='ann'||(isAdmin()&&S.annSeg==='ann'))));
 }
 function unread(){const seen=+(ls('abn_ann_seen')||0);return S.anns.filter(a=>a.created_by!==myId()&&tsMs(a.created_at)>seen).length}
@@ -1614,6 +1639,48 @@ async function loadDeskAct(){
   const {data,error}=await sb.from('activity').select('*').order('created_at',{ascending:false}).limit(6);
   if(error)return;DH.act=data||[];const el=$('#dhAct');if(el)el.innerHTML=dhActHtml();
 }
+/* ---------- الإنجاز الشهري: زر الشهر بجانب الاسم ← قائمة الأشهر ← إنجازات الشهر ---------- */
+const ymOf=v=>{if(!v)return'';if(typeof v==='number'){const d=new Date(v);return d.getFullYear()+'-'+pad(d.getMonth()+1)}return String(v).slice(0,7)};
+const ymL=ym=>MONTHS[+ym.slice(5)-1]+' '+ym.slice(0,4);
+const ACHEV=[['offer','أُرسل العرض للعميل'],['accepted','العميل قبل العرض'],['paid','تم الدفع'],['expert','تم تعيين الخبير'],['report','أُرسل التقرير الأولي'],['final','أُرسل التقرير النهائي'],['approved','اعتمد الشيخ التقرير']];
+function achOf(ym){
+  const done=S.works.filter(w=>statusOf(w)==='done'&&ymOf(doneAt(w))===ym).sort((a,b)=>doneAt(b)-doneAt(a));
+  const recv=S.works.filter(w=>ymOf(w.received)===ym).sort((a,b)=>a.received<b.received?1:-1);
+  const ev=[];S.works.forEach(w=>{const d=(w.flow&&w.flow.dates)||{};ACHEV.forEach(([k,l])=>{if(d[k]&&ymOf(d[k])===ym)ev.push({w,l,k,d:String(d[k]).slice(0,10)})})});
+  return{done,recv,ev:ev.sort((a,b)=>a.d<b.d?1:-1)};
+}
+function achMonths(){
+  const cur=ymNow();let first=cur;S.works.forEach(w=>{[ymOf(w.received),ymOf(doneAt(w))].forEach(v=>{if(v&&v<first)first=v})});
+  const a=[];let ym=cur;for(let i=0;i<24&&ym>=first;i++){a.push(ym);ym=ymAdd(ym,-1)}return a;
+}
+function achChip(){return` <span class="mwrap"><button class="mchip" data-act="achmenu" aria-haspopup="true" aria-expanded="${S.achOpen?'true':'false'}">${ymL(ymNow())} <span aria-hidden="true">▾</span></button>${S.achOpen?achMenu():''}</span>`}
+function achMenu(){
+  const cur=ymNow();
+  return`<div id="achMenu" role="menu"><div class="amh">الإنجاز الشهري</div>${achMonths().map(ym=>{const n=achOf(ym).done.length;return`<button role="menuitem" data-ach="${ym}"><span>${ymL(ym)}${ym===cur?' <em>الشهر الحالي</em>':''}</span><b${n?' class="has"':''}>${n?n+' مكتملة':'—'}</b></button>`}).join('')}</div>`;
+}
+function openAch(ym){
+  S.achOpen=false;renderTop();
+  const cur=ymNow(),ms=achMonths(),first=ms[ms.length-1];if(!/^\d{4}-\d{2}$/.test(ym)||ym>cur)ym=cur;
+  S.sheet={kind:'ach',ym};
+  const a=achOf(ym),pv=ymAdd(ym,-1),df=a.done.length-achOf(pv).done.length,pn=MONTHS[+pv.slice(5)-1];
+  const dys=n=>n===0?'في نفس اليوم':'خلال '+(n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يوم');
+  const cmp=df===0?`<em class="eq">مثل ${pn}</em>`:`<em class="${df>0?'up':'dn'}">${df>0?'▲':'▼'} ${Math.abs(df)} عن ${pn}</em>`;
+  const cell=(n,l,x)=>`<div><b>${n}</b><small>${l}</small>${x||''}</div>`;
+  const row=(w,iso,sub)=>`<button class="srow" data-open="${esc(w.id)}"><i class="ad">${+iso.slice(8,10)}</i><span>${esc(w.title)}<small>${sub}</small></span>${I2.chev}</button>`;
+  const ct=w=>esc((w.client||'—')+' · '+typeL(w.type));
+  const dn=a.done.map(w=>{const di=toISO(new Date(doneAt(w))),n=w.received?dayDiff(w.received,di):-1;return row(w,di,ct(w)+(n>=0?' · '+dys(n):''))}).join('');
+  const ev=a.ev.map(x=>row(x.w,x.d,esc(x.l))).join('');
+  const rc=a.recv.map(w=>row(w,w.received,ct(w))).join('');
+  const sec=(t,n,h,em)=>`<div class="sgh">${t}${n?' ('+n+')':''}</div>${h?`<div class="sgrp">${h}</div>`:`<div class="meta" style="padding:0 6px 4px">${em}</div>`}`;
+  openSheet(`<div class="row" style="margin-bottom:6px"><h2 style="font-size:18px">إنجازات ${ymL(ym)}</h2><button class="x" data-act="close">×</button></div>
+  <div class="anav">${ym>first?`<button class="lnk" data-ach="${pv}">السابق: ${ymL(pv)}</button>`:'<span></span>'}${ym<cur?`<button class="lnk" data-ach="${ymAdd(ym,1)}">التالي: ${ymL(ymAdd(ym,1))}</button>`:'<span></span>'}</div>
+  <div class="achn">${cell(a.done.length,'أعمال مكتملة',cmp)}${cell(a.recv.length,'أعمال جديدة مستلمة')}${cell(a.ev.filter(x=>x.k==='report'||x.k==='final').length,'تقارير أُرسلت')}${cell(a.ev.filter(x=>x.k==='accepted').length,'عروض قبلها العميل')}</div>
+  ${sec('الأعمال المكتملة',a.done.length,dn,'ما اكتمل شي في هذا الشهر.')}
+  ${sec('محطات القضايا',a.ev.length,ev,'ما فيه محطات مسجّلة في هذا الشهر.')}
+  ${sec('أعمال جديدة مستلمة',a.recv.length,rc,'ما استلمنا أعمال جديدة في هذا الشهر.')}`);
+}
+document.addEventListener('click',e=>{if(S.achOpen&&!(e.target.closest&&e.target.closest('.mchip,#achMenu'))){S.achOpen=false;renderTop()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.achOpen){S.achOpen=false;renderTop()}});
 /* تقويم الشهر في لوحة الكمبيوتر: الجلسات والمواعيد والتنبيهات الشهرية (مثل التأمينات) */
 const WDAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 async function loadDeskRem(){
@@ -1866,7 +1933,7 @@ let armT=null,factT=0;
 const PREVK={offer:'received',accept:'offer',pay:'accepted',expert:'paid',report:'expert',objection:'report'};
 function arm(btn,label,orig,fn){if(btn.classList.contains('arm')){fn();return}btn.classList.add('arm');btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=orig},3000)}
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-calday]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-calday],[data-ach]');if(!t)return;
   const d=t.dataset;
   if(d.fopen){fOpen(d.fopen,d.fk==='expense'?'expense':'work',d.fname);return}
   if(d.fdel){arm(t,'تأكيد','حذف',()=>fDel(d.fdel,d.fk==='expense'?'expense':'work'));return}
@@ -1878,6 +1945,7 @@ document.addEventListener('click',async e=>{
   if(d.docok){docOk(d.docok);return}
   if(d.docdel){arm(t,'تأكيد','×',()=>docDel(d.docdel));return}
     if(d.dhf){DH.f=d.dhf;renderView();return}
+  if(d.ach){openAch(d.ach);return}
   if(d.calday){DH.day=+d.calday;const el=$('#dhCal');if(el)el.innerHTML=dhCal();return}
   if(d.men){menAdd(d.men);return}
   if(d.ty){S.ty=d.ty;drawList();return}
@@ -1931,6 +1999,7 @@ document.addEventListener('click',async e=>{
     case'calprev':calGo(-1);break;
     case'calnext':calGo(1);break;
     case'calnow':calGo(0);break;
+    case'achmenu':S.achOpen=!S.achOpen;renderTop();break;
       case'docsback':if(S.sheet?.kind==='docs')openDetail(S.sheet.id);break;
     case'docadd':docAdd();break;
       case'expprev':expMonth(-1);break;
