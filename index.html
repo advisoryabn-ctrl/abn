@@ -351,6 +351,7 @@ body[data-pg=home] main{max-width:1560px}
 .achn em.eq{color:var(--mute)}
 .srow>i.ad{font-style:normal;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums}
 @media(max-width:640px){.achn{grid-template-columns:1fr 1fr}}
+.stl{font-size:12px;color:var(--mute);text-align:center;padding:0 0 8px}
 .panel,.fvp{background:#F4F1EB}
 .ic{width:18px;height:18px;flex:none}
 .sgh{font-size:12.5px;font-weight:700;color:var(--mute);margin:18px 6px 8px}
@@ -469,7 +470,7 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 <div id="toast"></div>
 
 <script>
-const APP_V='2026.12.07.4';
+const APP_V='2026.12.08.1';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -581,32 +582,57 @@ $('#lf').addEventListener('submit',async e=>{
   if(error)toast(!error.status||/fetch|network/i.test(error.message||'')?'تعذر الاتصال، تأكد من الإنترنت':'تأكد من الإيميل وكلمة المرور');
 });
 sb.auth.onAuthStateChange((_e,session)=>{const was=!!S.session;S.session=session;if(!!session!==was||!S.booted){S.booted=true;session?startApp():showLogin()}});
-function showLogin(){S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
+function showLogin(){dropCache();S.stale=false;S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
 
 /* ---------- البيانات ---------- */
-let channel=null,loadTimer=null;
+let channel=null,loadTimer=null,loadBusy=false,loadAgain=false,loadAt=0,verAt=0;
+/* نسخة من آخر بيانات على الجهاز: تظهر فوراً عند الفتح ثم تتحدث. تنمسح عند تسجيل الخروج */
+function saveCache(){try{const u=myId();if(!u)return;localStorage.setItem('abn_cache',JSON.stringify({v:1,uid:u,at:Date.now(),works:S.works,trash:S.trash||[],anns:S.anns,profiles:S.profiles,msgs:S.msgs,tpl:S.tpl,tasks:S.tasks}))}catch(e){dropCache()}}
+function readCache(){try{const c=JSON.parse(localStorage.getItem('abn_cache')||'null');if(!c||c.v!==1||!c.uid||c.uid!==myId()||!Array.isArray(c.works)||!Array.isArray(c.profiles)||!(Date.now()-c.at<14*864e5))return null;return c}catch(e){return null}}
+function dropCache(){try{localStorage.removeItem('abn_cache')}catch(e){}}
+const staleStop=()=>{if(!S.stale)return false;toast(S.err?'ما فيه اتصال، البيانات للقراءة فقط':'لحظة… جاري تحديث البيانات');return true};
 async function load(){
-  const [w,a,p]=await Promise.all([
-    allWorks(),
-    sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(60),
-    sb.from('profiles').select('*').order('full_name')
-  ]);
-  if(!w.error){S.trash=w.data.filter(x=>x.deleted_at);S.works=w.data.filter(x=>!x.deleted_at)}if(!a.error)S.anns=a.data;if(!p.error)S.profiles=p.data;
-  S.err=(w.error||a.error||p.error)?'تعذر تحميل البيانات، تأكد من الاتصال':null;
-  S.me=S.profiles.find(x=>x.id===myId())||null;S.loaded=true;renderAll();loadMsgs();loadTpl();loadTasks();openPending();if(S.tab==='exp')loadExp();
-  if(isAdmin()&&Date.now()-(+ls('abn_gc')||0)>7*864e5){ls('abn_gc',String(Date.now()));fGc()}
-  if(S.sheet?.kind==='detail')loadAct(S.sheet.id);
+  if(loadBusy){loadAgain=true;return}
+  loadBusy=true;
+  try{
+    const uid=myId();
+    const [w,a,p,m,t,k]=await Promise.all([
+      allWorks(),
+      sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(60),
+      sb.from('profiles').select('*').order('full_name'),
+      sb.from('messages').select('id,work_id,author,created_at,body').order('created_at',{ascending:false}).limit(500),
+      sb.from('templates').select('*'),
+      sb.from('tasks').select('*').order('created_at',{ascending:true})
+    ]);
+    if(!S.session||myId()!==uid)return;
+    if(!w.error){S.trash=w.data.filter(x=>x.deleted_at);S.works=w.data.filter(x=>!x.deleted_at)}if(!a.error)S.anns=a.data;if(!p.error)S.profiles=p.data;
+    if(!m.error)S.msgs=m.data||[];
+    if(!t.error){S.tpl=Object.fromEntries((t.data||[]).map(r=>[r.type,r.steps||[]]));syncTypes(true)}
+    if(!k.error)S.tasks=k.data||[];
+    const bad=w.error||a.error||p.error;
+    S.err=bad?(S.stale?'تعذر الاتصال — المعروض آخر بيانات محفوظة على جهازك':'تعذر تحميل البيانات، تأكد من الاتصال'):null;
+    if(!bad){S.stale=false;saveCache()}
+    S.me=S.profiles.find(x=>x.id===myId())||null;S.loaded=true;
+    if(!m.error){if(S.sheet?.kind==='detail')markSeen(S.sheet.id);if(gOn())markSeenG()}
+    renderAll();openPending();if(S.tab==='exp')loadExp();
+    if(isAdmin()&&Date.now()-(+ls('abn_gc')||0)>7*864e5){ls('abn_gc',String(Date.now()));fGc()}
+    if(S.sheet?.kind==='detail')loadAct(S.sheet.id);
+  }finally{loadBusy=false;loadAt=Date.now();if(loadAgain){loadAgain=false;loadSoon()}}
 }
 const loadSoon=()=>{clearTimeout(loadTimer);loadTimer=setTimeout(load,300)};
 function startApp(){
   $('#login').classList.add('hidden');['#app','#tabs'].forEach(s=>$(s).classList.remove('hidden'));
-  S.loaded=false;renderAll();load();pushSync();checkVersion();
+  S.loaded=false;S.stale=false;
+  const c=readCache();
+  if(c){S.works=c.works;S.trash=c.trash||[];S.anns=c.anns||[];S.profiles=c.profiles;S.msgs=c.msgs||[];S.tpl=c.tpl||{};S.tasks=c.tasks||[];syncTypes(true);S.me=S.profiles.find(x=>x.id===myId())||null;S.loaded=true;S.stale=true}
+  renderAll();load();pushSync();checkVersion();
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('abn-web').on('postgres_changes',{event:'*',schema:'public',table:'works'},loadSoon).on('postgres_changes',{event:'*',schema:'public',table:'announcements'},loadSoon).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},onMsg).on('postgres_changes',{event:'*',schema:'public',table:'msg_reads'},onRead).on('postgres_changes',{event:'*',schema:'public',table:'general_reads'},()=>{if(gOn())loadGReads()}).on('postgres_changes',{event:'*',schema:'public',table:'expenses'},expSoon).on('postgres_changes',{event:'*',schema:'public',table:'expense_files'},expSoon).on('postgres_changes',{event:'*',schema:'public',table:'work_files'},filesSoon).on('postgres_changes',{event:'*',schema:'public',table:'doc_requests'},docsSoon).subscribe();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.session){load();checkVersion();if(gOn())loadGChat();if(S.sheet?.kind==='detail')loadChat(S.sheet.id)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.session){if(!loadBusy&&Date.now()-loadAt>4000)load();if(Date.now()-verAt>4000)checkVersion();if(gOn())loadGChat();if(S.sheet?.kind==='detail')loadChat(S.sheet.id)}});
 
 async function updateWork(id,patch){
+  if(staleStop())return false;
   const cur=S.works.find(w=>w.id===id);
   S.works=S.works.map(w=>w.id===id?{...w,...patch}:w);renderAll();
   let q=sb.from('works').update(patch).eq('id',id);
@@ -617,9 +643,9 @@ async function updateWork(id,patch){
   S.works=S.works.map(w=>w.id===id?data[0]:w);renderAll();
   loadSoon();return true;
 }
-async function rpc(fn,args){const {error}=await sb.rpc(fn,args);if(error)toast('تعذر الحفظ');load()}
+async function rpc(fn,args){if(staleStop())return;const {error}=await sb.rpc(fn,args);if(error)toast('تعذر الحفظ');load()}
 const withCompletion=(w,steps)=>{const all=steps.length>0&&steps.every(x=>x.done);return{steps,completed_at:all?(w.completed_at||new Date().toISOString()):null}};
-const local=(id,patch)=>{S.works=S.works.map(w=>w.id===id?{...w,...patch}:w);renderAll()};
+const local=(id,patch)=>{if(S.stale)return;S.works=S.works.map(w=>w.id===id?{...w,...patch}:w);renderAll()};
 async function loadAct(id){
   const {data,error}=await sb.from('activity').select('*').eq('work_id',id).order('created_at',{ascending:false}).limit(40);
   if(error)return;S.act={id,rows:data||[]};drawAct();
@@ -808,6 +834,7 @@ function applyUpdate(manual){
   location.replace(location.pathname+'?v='+encodeURIComponent(newV)+(manual?'-'+Date.now():''));
 }
 async function checkVersion(){
+  verAt=Date.now();
   try{
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const j=await r.json();if(!j||!j.v)return;
@@ -861,10 +888,10 @@ const stepsFor=t=>(S.tpl[t]&&S.tpl[t].length?S.tpl[t]:TYPES[t].steps);
 async function loadTpl(){const {data,error}=await sb.from('templates').select('*');if(error)return;S.tpl=Object.fromEntries((data||[]).map(r=>[r.type,r.steps||[]]));syncTypes()}
 const BUILTIN=['case','fs','report','tax','other'];
 function customTypes(){const c=S.tpl.custom_types;return Array.isArray(c)?c.filter(x=>x&&x.k&&x.label):[]}
-function syncTypes(){
+function syncTypes(quiet){
   Object.keys(TYPES).forEach(k=>{if(!BUILTIN.includes(k))delete TYPES[k]});
   customTypes().forEach(c=>{TYPES[c.k]={label:c.label,steps:Array.isArray(c.steps)?c.steps:[],custom:true}});
-  if(S.loaded&&!S.sheet)renderView();
+  if(!quiet&&S.loaded&&!S.sheet)renderView();
 }
 async function saveCustom(list){
   const {error}=await sb.from('templates').upsert({type:'custom_types',steps:list,updated_at:new Date().toISOString()});
@@ -1113,7 +1140,7 @@ function installTip(){
 function renderView(){
   const v=$('#view');
   if(!S.loaded){v.innerHTML='<div class="card"><div class="spin"></div></div>';return}
-  const n=S.err?`<div class="notice">${esc(S.err)}</div>`:'';
+  const n=S.err?`<div class="notice">${esc(S.err)}</div>`:S.stale?'<div class="stl">جاري تحديث البيانات…</div>':'';
   if(S.tab==='home')v.innerHTML=n+installTip()+vHome();
   else if(S.tab==='works'){if($('#q')&&$('#list')&&$('#errn')){$('#errn').innerHTML=n;drawList()}else{v.innerHTML='<div id="errn">'+n+'</div>'+vWorksShell();drawList()}}
   else if(S.tab==='tasks'){if($('#tk_t')&&$('#tlist'))drawTasks();else{v.innerHTML=n+vTasksShell();drawTasks()}}
