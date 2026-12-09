@@ -1686,7 +1686,14 @@ async function loadDeskAct(){
 const AI={msgs:[],busy:false,used:null,limit:null};
 function aiCtx(){
   const row=w=>{const d=doneAt(w),k=keyDate(w);return[w.code||'-',w.title||'-',w.client||'-',typeL(w.type),ST[statusOf(w)].l,stageNow(w),pctOf(w)+'%',w.received||'-',k!=='9'?k:'-',w.hearing||'-',w.ref||'-',d?toISO(new Date(d)):'-'].join(' | ')};
-  return'تاريخ اليوم: '+todayISO()+'\nالموظف اللي يسأل: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال: '+S.works.length+'\nالأعمال (الرمز | العنوان | العميل | النوع | الحالة | المرحلة الحالية | نسبة الإنجاز | تاريخ الاستلام | الموعد أو المهلة | الجلسة القادمة | رقم القضية | تاريخ الإنجاز):\n'+S.works.map(row).join('\n');
+  return'تاريخ اليوم: '+todayISO()+'\nالموظف اللي يسأل: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال: '+S.works.length+'\nالأعمال (الرمز | العنوان | العميل | النوع | الحالة | المرحلة الحالية | نسبة الإنجاز | تاريخ الاستلام | الموعد أو المهلة | الجلسة القادمة | رقم القضية | تاريخ الإنجاز):\n'+S.works.map(row).join('\n')+aiBriefs();
+}
+function aiBriefs(){
+  const one=x=>String(x||'').replace(/\s+/g,' ').trim();let out='',n=0;
+  for(const w of S.works){const b=w.type==='case'&&w.brief&&typeof w.brief==='object'?w.brief:null;if(!b)continue;
+    const p=[];if(one(b.task))p.push('مهمة الخبير (نص القاضي): '+one(b.task).slice(0,2000));if(one(b.sum))p.push('ملخص القضية: '+one(b.sum).slice(0,1000));if(b.exp!=null&&b.exp!=='')p.push('سنوات الخبرة المطلوبة: '+b.exp);if(b.amount!=null&&b.amount!=='')p.push('مبلغ النزاع: '+b.amount+' ريال');
+    if(!p.length)continue;const t='\n\n['+(w.code||'-')+' | '+(w.title||'-')+']\n'+p.join('\n');if(out.length+t.length>60000)break;out+=t;n++}
+  return n?'\n\nتفاصيل القضايا (مهمة الخبير وملخص القضية، للقضايا اللي انكتبت لها فقط):'+out:'';
 }
 const aiFmt=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
 function aiHtml(){
@@ -1695,7 +1702,7 @@ function aiHtml(){
   return`<div class="row" style="margin-bottom:8px"><h2 style="font-size:18px">✨ المساعد الذكي</h2><span style="display:flex;gap:6px;align-items:center">${AI.msgs.length?'<button class="lnk" data-act="ainew" style="font-size:13px;font-weight:600;color:#8A6A1F">محادثة جديدة</button>':''}<button class="x" data-act="close">×</button></span></div>
   <div id="aiList">${list}${AI.busy?'<div class="aim a"><span class="aid">يكتب…</span></div>':''}</div>
   <div class="aibar"><textarea id="aiq" rows="2" maxlength="2000" placeholder="اكتب سؤالك…"${AI.busy?' disabled':''}></textarea><button class="primary" data-act="aisend" style="width:auto;padding:0 18px;margin:0"${AI.busy?' disabled':''}>إرسال</button></div>
-  <div class="meta" style="font-size:11.5px;margin-top:8px;line-height:1.7">سؤالك وقائمة الأعمال (بدون التسعير والملاحظات والمحادثات) تنرسل لخدمة Claude. الرد مسودة، راجعه قبل ما تعتمد عليه.${AI.used!=null?' · استخدمت '+AI.used+' من '+AI.limit+' اليوم':''}</div>`;
+  <div class="meta" style="font-size:11.5px;margin-top:8px;line-height:1.7">سؤالك وقائمة الأعمال ومهمة الخبير وملخص القضايا (بدون التسعير والملاحظات والمحادثات) تنرسل لخدمة Claude. الرد مسودة، راجعه قبل ما تعتمد عليه.${AI.used!=null?' · استخدمت '+AI.used+' من '+AI.limit+' اليوم':''}</div>`;
 }
 function aiDraw(keep){if(!S.sheet||S.sheet.kind!=='ai')return;const q=$('#aiq'),v=keep&&q?q.value:'';$('#panel').innerHTML='<div class="grab"></div>'+aiHtml();const l=$('#aiList');if(l)l.scrollTop=l.scrollHeight;const n=$('#aiq');if(n){n.value=v;if(!AI.busy&&isDesk())n.focus()}}
 function openAi(){S.sheet={kind:'ai'};openSheet(aiHtml());const l=$('#aiList');if(l)l.scrollTop=l.scrollHeight;if(isDesk()){const n=$('#aiq');if(n)n.focus()}}
