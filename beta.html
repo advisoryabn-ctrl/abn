@@ -1185,7 +1185,7 @@ function briefHtml(w){
   const b=w.brief&&typeof w.brief==='object'?w.brief:null,sh=S.sheet||{};
   if(sh.bedit){
     const v=sh.bd,num=(id,l,val,min,ph)=>`<div class="drow"><label>${l}</label><input type="number" inputmode="decimal" min="${min}" step="any" id="${id}" value="${esc(val)}" placeholder="${ph}"></div>`;
-    return`<div class="card"><b>بطاقة دراسة الطلب</b>
+    return`<div class="card"><b>بطاقة دراسة الطلب</b><div style="margin-top:10px">${aiPickBtn()}</div>
     <div class="fld" style="margin-top:10px"><label class="lbl">مهمة الخبير (كما كتبها القاضي)</label><textarea class="input" id="b_task" rows="6" maxlength="3000" placeholder="الصق نص المهمة من منصة خبرة">${esc(v.task)}</textarea></div>
     <div class="fld"><label class="lbl">ملخص القضية</label><textarea class="input" id="b_sum" rows="4" maxlength="1500" placeholder="وش القضية باختصار: الأطراف وموضوع النزاع">${esc(v.sum)}</textarea></div>
     <div class="card" style="padding:4px 14px">${num('b_price','التسعير — المبلغ اللي سعّرناها فيه (ريال)',v.price,0,'—')}${num('b_exp','سنوات الخبرة المطلوبة',v.exp,1,'—')}${num('b_amount','مبلغ النزاع (ريال)',v.amount,0,'—')}${num('b_parties','عدد الأطراف',v.parties,1,'2')}${num('b_years','عدد السنوات المالية محل النزاع',v.years,1,'1')}</div>
@@ -1423,7 +1423,7 @@ function openWorkForm(id){
   S.sheet={kind:'form',id:id||null,type:t,flow:w?isFlow(w):true,steps:w?null:[...stepsFor(t)]};
   openSheet(`<div class="row" style="margin-bottom:14px"><h2 style="font-size:18px">${w?'تعديل بيانات العمل':'عمل جديد'}</h2><button class="x" data-act="close">×</button></div>
   <form class="f" id="wf">
-   ${w?'':'<label class="lbl">نوع العمل</label><div class="wrap" id="ftypes"></div><div id="fbrief"><div class="fld"><label class="lbl">مهمة الخبير (كلام الشيخ)</label><textarea name="task" rows="5" maxlength="3000" placeholder="الصق نص المهمة من منصة خبرة"></textarea></div><div class="fld"><label class="lbl">عدد سنوات الخبرة المطلوبة</label><input type="number" inputmode="numeric" name="exp" min="1" max="60" step="1" placeholder="مثال: 10"></div><div class="fld"><label class="lbl">ملخص القضية</label><textarea name="sum" rows="4" maxlength="1500" placeholder="وش القضية باختصار: الأطراف وموضوع النزاع"></textarea></div><div class="fld"><label class="lbl">التسعير — المبلغ اللي سعّرناها فيه (ريال)</label><input type="number" inputmode="decimal" name="price" min="0" step="any" placeholder="تقدر تتركه فاضي وتعبّيه بعدين"></div></div>'}
+   ${w?'':'<label class="lbl">نوع العمل</label><div class="wrap" id="ftypes"></div><div id="fbrief">'+aiPickBtn()+'<div class="fld"><label class="lbl">مهمة الخبير (كلام الشيخ)</label><textarea name="task" rows="5" maxlength="3000" placeholder="الصق نص المهمة من منصة خبرة"></textarea></div><div class="fld"><label class="lbl">عدد سنوات الخبرة المطلوبة</label><input type="number" inputmode="numeric" name="exp" min="1" max="60" step="1" placeholder="مثال: 10"></div><div class="fld"><label class="lbl">ملخص القضية</label><textarea name="sum" rows="4" maxlength="1500" placeholder="وش القضية باختصار: الأطراف وموضوع النزاع"></textarea></div><div class="fld"><label class="lbl">مبلغ المطالبة (ريال)</label><input type="number" inputmode="decimal" name="amount" min="0" step="any" placeholder="من تفاصيل القضية"></div><div class="fld"><label class="lbl">التسعير — المبلغ اللي سعّرناها فيه (ريال)</label><input type="number" inputmode="decimal" name="price" min="0" step="any" placeholder="تقدر تتركه فاضي وتعبّيه بعدين"></div></div>'}
    <div class="fld"><label class="lbl">عنوان العمل</label><input name="title" required maxlength="120" value="${esc(w?.title)}" placeholder="مثال: تقرير خبرة محاسبية – شركة ..."></div>
    <div class="fld"><label class="lbl">العميل / الجهة</label><input name="client" maxlength="120" value="${esc(w?.client)}"></div>
    <div class="fld"><label class="lbl">رقم القضية / المرجع</label><input name="ref" maxlength="40" value="${esc(w?.ref)}"></div>
@@ -1453,7 +1453,7 @@ async function submitWork(e,w){
   btn.disabled=true;
   if(w){if(await updateWork(w.id,data)){toast('تم الحفظ');openDetail(w.id)}else btn.disabled=false}
   else{
-    const br={},bt=String(f.get('task')||'').trim().slice(0,3000),be=parseInt(f.get('exp'),10);if(bt)br.task=bt;if(be>0)br.exp=Math.min(60,be);const bs=String(f.get('sum')||'').trim().slice(0,1500),bp=parseFloat(f.get('price'));if(bs)br.sum=bs;if(isFinite(bp)&&bp>=0&&String(f.get('price')||'')!=='')br.price=Math.round(bp*100)/100;
+    const br={},bt=String(f.get('task')||'').trim().slice(0,3000),be=parseInt(f.get('exp'),10);if(bt)br.task=bt;if(be>0)br.exp=Math.min(60,be);const bs=String(f.get('sum')||'').trim().slice(0,1500),bp=parseFloat(f.get('price'));if(bs)br.sum=bs;const ba=parseFloat(f.get('amount'));if(isFinite(ba)&&ba>=0&&String(f.get('amount')||'')!=='')br.amount=Math.round(ba*100)/100;if(isFinite(bp)&&bp>=0&&String(f.get('price')||'')!=='')br.price=Math.round(bp*100)/100;
     const row=fl?{...data,type:'case',steps:[],notes:[],flow:{stage:'offer',dates:{}},...(Object.keys(br).length?{brief:{...br,by:myId(),at:new Date().toISOString()}}:{})}:{...data,type:S.sheet.type,steps:S.sheet.steps.map(t=>({t,done:false})),notes:[]};
     const {error}=await sb.from('works').insert(row);
     if(error){toast('تعذر الإضافة');btn.disabled=false;return}
@@ -1682,6 +1682,63 @@ function dhActHtml(){
 async function loadDeskAct(){
   const {data,error}=await sb.from('activity').select('*').order('created_at',{ascending:false}).limit(6);
   if(error)return;DH.act=data||[];const el=$('#dhAct');if(el)el.innerHTML=dhActHtml();
+}
+/* ---------- عبّي من الصور: صور شاشة منصة خبرة ← دالة ai (mode:extract) ← تعبئة الخانات الفاضية فقط. ما ينحفظ شي إلا لما يضغط الموظف حفظ ---------- */
+let AIX=false;
+function aiPickBtn(){return'<div class="aipk"><button type="button" class="abtn alt" data-act="aipick" style="margin:0 0 6px">📷 عبّي من صور القضية</button><div class="meta" id="aipst" style="font-size:12px;line-height:1.7;margin-bottom:12px">ارفع صور شاشة «تفاصيل القضية» و«مهام الخبير» و«محاضر الجلسات» من منصة خبرة (لين 10 صور) والمساعد يعبّي الخانات الفاضية. الصور تنرسل لخدمة Claude وما تنحفظ في البرنامج. راجع الخانات قبل الحفظ.</div></div>'}
+function aiPick(){
+  if(AIX)return;let i=$('#aifile');
+  if(!i){i=document.createElement('input');i.type='file';i.id='aifile';i.accept='image/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);i.addEventListener('change',()=>{const fs=[...i.files];i.value='';if(fs.length)aiFill(fs)})}
+  i.click();
+}
+async function aiImg(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=await new Promise((ok,no)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=()=>no(new Error('img'));x.src=url});
+    const k=Math.min(1,1568/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    return{t:'image/jpeg',d:c.toDataURL('image/jpeg',.85).split(',')[1]};
+  }finally{URL.revokeObjectURL(url)}
+}
+function aiTargets(){
+  const f=$('#wf');
+  if(f&&S.sheet&&S.sheet.kind==='form'&&f.elements.task)return{task:f.elements.task,sum:f.elements.sum,exp:f.elements.exp,amount:f.elements.amount,ref:f.elements.ref,hearing:f.elements.hearing};
+  if($('#b_task'))return{task:$('#b_task'),sum:$('#b_sum'),exp:$('#b_exp'),amount:$('#b_amount'),parties:$('#b_parties')};
+  return null;
+}
+function aiApply(fl){
+  const T=aiTargets();if(!T)return'';
+  const L={task:'مهمة الخبير',sum:'ملخص القضية',exp:'سنوات الخبرة',amount:'مبلغ المطالبة',ref:'رقم القضية',hearing:'الجلسة القادمة',parties:'عدد الأطراف'},done=[],kept=[],miss=[];
+  for(const k in T){const el=T[k];if(!el)continue;let v=fl?fl[k]:null;
+    if(k==='hearing'&&v&&String(v)<todayISO())v=null;
+    if(v==null||v===''){if(k!=='hearing'&&k!=='parties')miss.push(L[k]);continue}
+    if(String(el.value||'').trim()){kept.push(L[k]);continue}
+    el.value=String(v);done.push(L[k])}
+  if(S.sheet&&S.sheet.bedit)briefRead();
+  return(done.length?'عبّيت: '+done.join('، ')+'. ':'ما عبّيت شي. ')+(kept.length?'ما غيّرت (فيها كلام من قبل): '+kept.join('، ')+'. ':'')+(miss.length?'ما لقيته في الصور: '+miss.join('، ')+'. ':'')+'راجعها قبل الحفظ.';
+}
+async function aiFill(files){
+  const st=t=>{const e=$('#aipst');if(e)e.textContent=t},bt=d=>{const b=$('[data-act="aipick"]');if(b)b.disabled=d};
+  if(AIX||!aiTargets())return;
+  files=files.filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|heic)$/i.test(f.name||''));
+  if(!files.length){st('اختر صور (لقطات شاشة).');return}
+  if(files.length>10){st('الحد 10 صور في المرة الوحدة. اختر أقل.');return}
+  AIX=true;bt(true);st('أجهّز الصور…');
+  let msg='تعذر قراءة الصور، تأكد من الاتصال وحاول مرة ثانية.';
+  try{
+    const images=[];for(const f of files)images.push(await aiImg(f));
+    st('المساعد يقرأ '+images.length+(images.length>2?' صور':' صورة')+'… ياخذ لين دقيقة، لا تسكّر النافذة.');
+    const tok=(await sb.auth.getSession()).data.session?.access_token;
+    const r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({mode:'extract',images})});
+    const j=await r.json().catch(()=>null);
+    if(r.ok&&j&&j.fields){AI.used=j.used;AI.limit=j.limit;msg=aiApply(j.fields)||msg}
+    else if(r.status===429)msg='وصلت الحد اليومي ('+((j&&j.limit)||60)+'). جرّب بكرة.';
+    else if(r.status===401)msg='انتهت الجلسة، سجّل دخولك من جديد.';
+    else if(r.status===413||(j&&j.error==='big'))msg='حجم الصور كبير. جرّب صور أقل.';
+    else if(j&&j.error==='parse')msg='المساعد ما قدر يطلّع الخانات من الصور. جرّب صور أوضح.';
+    else if(j&&j.error==='ai')msg='خدمة الذكاء الاصطناعي ما ردّت (ممكن الرصيد خلص أو المفتاح انتهى). كلّم حسام.';
+  }catch(e){}
+  AIX=false;bt(false);st(msg);
 }
 /* ---------- المساعد الذكي: خانة سؤال ← دالة ai على Supabase ← Claude. يقرأ ويجاوب فقط، ما يعدّل شي ---------- */
 const AI={msgs:[],busy:false,used:null,limit:null};
@@ -2088,6 +2145,7 @@ document.addEventListener('click',async e=>{
     case'calnext':calGo(1);break;
     case'calnow':calGo(0);break;
     case'ai':openAi();break;
+    case'aipick':aiPick();break;
     case'aisend':aiSend();break;
     case'ainew':AI.msgs=[];aiDraw();break;
     case'achmenu':S.achOpen=!S.achOpen;renderTop();break;
