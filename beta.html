@@ -356,6 +356,7 @@ body[data-pg=home] main{max-width:1560px}
 @media(min-width:1000px){.top .brand .avatar.aib{margin-inline-start:10px}.top .brand .avatar.aib+.avatar{margin-inline-start:10px}}
 .avatar.setb{display:inline-flex;align-items:center;justify-content:center;gap:3px}
 @media(max-width:400px){.avatar.setb{padding:0 10px;font-size:12px}}
+.mchipm,.aisum,.qkm,.tsp,.tes,.tabs .tcomb{display:none}
 @media(min-width:1000px) and (max-width:1599px){.qkb{min-width:0;width:170px;padding:0 10px}}
 #aiList{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:52vh;overflow:auto;padding:4px 2px 8px}
 .aim{max-width:88%;padding:9px 13px;border-radius:14px;font-size:14px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -415,7 +416,29 @@ main{margin-top:0}
 .kp.hi{grid-column:1/-1;background:var(--navy);border-color:var(--navy);order:-1;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;padding:12px 16px}
 .kp.hi small{grid-column:1;font-size:14px}
 .kp.hi span{grid-column:1}
-.kp.hi b{grid-column:2;grid-row:1/3;font-size:32px;line-height:1}
+.kp.hi b{grid-column:3;grid-row:1/3;font-size:32px;line-height:1}
+.kp.hi{grid-template-columns:1fr auto auto}
+.mchipm{display:inline-flex;align-items:center;gap:6px;grid-column:2;grid-row:1/3;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(201,162,74,.7);color:#E8EEF7;font-size:12.5px;font-weight:600;white-space:nowrap}
+.mchipm i{font-style:normal;font-size:10px}
+.aisum{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:right;background:#FBF8F1;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.8;color:var(--ink);margin-bottom:10px}
+.aisum svg{width:17px;height:17px;flex:none;margin-top:4px;stroke:#8A6A1F;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.aisum .ait{flex:1;min-width:0}
+.aiw{display:block;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.aiw b{display:block;font-size:13px;color:var(--navy);margin-bottom:2px}
+.aiw i{display:flex;justify-content:space-between;gap:10px;font-style:normal;font-size:13px;line-height:1.9}
+.aiw i span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aiw em{font-style:normal;font-weight:700;color:#8A6A1F;flex:none}
+.aiw .more{color:var(--mute)}
+.qkm{display:flex;align-items:center;gap:10px;width:100%;height:48px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 14px;color:var(--mute);font-size:14px;margin-bottom:10px}
+.qkm svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.qkh{display:none}
+#qk{padding-top:calc(16px + var(--st))}
+.fab{left:50%;transform:translateX(-50%);bottom:calc(9px + var(--sb));width:54px;height:54px;border-radius:50%;box-shadow:none;border:3px solid #F4F1EB;box-sizing:border-box}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 62px repeat(2,minmax(0,1fr))}
+.tabs button[data-tab=tasks]:not(.tcomb),.tabs button[data-tab=exp]:not(.tcomb){display:none}
+.tabs .tcomb,.tes{display:flex}
+.tsp{display:block}
+@media(max-width:340px){.tabs{padding-left:2px;padding-right:2px;grid-template-columns:repeat(2,minmax(0,1fr)) 56px repeat(2,minmax(0,1fr))}.tabs button{font-size:10.5px}}
 .top{display:flex;align-items:center;gap:10px;padding:calc(12px + var(--st)) 18px 12px}
 .top .brand{order:2;flex:none;gap:8px}
 .top .brand>.logo,.top .brand>div{display:none}
@@ -612,7 +635,7 @@ $('#lf').addEventListener('submit',async e=>{
   if(error)toast(!error.status||/fetch|network/i.test(error.message||'')?'تعذر الاتصال، تأكد من الإنترنت':'تأكد من الإيميل وكلمة المرور');
 });
 sb.auth.onAuthStateChange((_e,session)=>{const was=!!S.session;S.session=session;if(!!session!==was||!S.booted){S.booted=true;session?startApp():showLogin()}});
-function showLogin(){AI.msgs=[];AI.busy=false;dropCache();S.stale=false;S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
+function showLogin(){AI.msgs=[];AI.busy=false;BR.tried='';try{localStorage.removeItem('abn_brief')}catch(e){}dropCache();S.stale=false;S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
 
 /* ---------- البيانات ---------- */
 let channel=null,loadTimer=null,loadBusy=false,loadAgain=false,loadAt=0,verAt=0;
@@ -1152,14 +1175,15 @@ function renderTop(){
   document.body.dataset.pg=S.tab;
   const h=new Date().getHours();const first=(S.me?.full_name||'').split(' ')[0];
   const head={home:[(h<12?'صباح الخير':'مساء الخير')+(first?'، '+(S.me?.title?S.me.title+' ':'')+first:''),fmtD(todayISO())],works:['الأعمال والقضايا','تابع إنجاز كل عملية بمراحلها'],ann:['التواصل','تعاميم الإدارة ومحادثة عامة لكل المكتب'],tasks:['مهامي','قائمة خاصة بك، ما يشوفها غيرك'],exp:['العهد','سجّل العهدة وأرفق فاتورتها']}[S.tab];
-  $('#top').innerHTML=`<div class="bgN">N</div><div class="brand"><div class="logo">N</div><div><b>ABN</b><small>for professional advisory</small></div><button class="qkb" data-act="qk" aria-label="بحث سريع">🔍 بحث سريع <kbd>Ctrl K</kbd></button><button class="avatar setb aib" data-act="ai" aria-label="المساعد الذكي">✨<span class="sl">المساعد</span></button><button class="avatar setb" data-act="account" aria-label="الإعدادات">⚙️<span class="sl">الإعدادات</span></button></div><div class="hello"><p>${esc(head[1])}</p><h1>${esc(head[0])}${S.tab==='home'&&S.loaded?achChip():''}</h1></div>`;
+  $('#top').innerHTML=`<div class="bgN">N</div><div class="brand"><div class="logo">N</div><div><b>ABN</b><small>for professional advisory</small></div><button class="qkb" data-act="qk" aria-label="بحث سريع">🔍 بحث سريع <kbd>Ctrl K</kbd></button><button class="avatar setb aib" data-act="ai" aria-label="مساعد ABN">✨<span class="sl">ABN</span></button><button class="avatar setb" data-act="account" aria-label="الإعدادات">⚙️<span class="sl">الإعدادات</span></button></div><div class="hello"><p>${esc(head[1])}</p><h1>${esc(head[0])}${S.tab==='home'&&S.loaded?achChip():''}</h1></div>`;
   $('#fab').classList.toggle('hidden',!(S.loaded&&S.tab!=='tasks'&&(S.tab!=='ann'||(isAdmin()&&S.annSeg==='ann'))));
+  document.body.classList.toggle('nofab',$('#fab').classList.contains('hidden'));
 }
 function unread(){const seen=+(ls('abn_ann_seen')||0);return S.anns.filter(a=>a.created_by!==myId()&&tsMs(a.created_at)>seen).length}
 function renderNav(){
   const u=(S.tab==='ann'&&S.annSeg==='ann'?0:unread())+(gOn()?0:unreadG().length);const cu=S.works.reduce((n,w)=>n+unreadOf(w.id).length,0);
-  const tn=tkOpen().length;
-  $('#tabs').innerHTML=[['home','الرئيسية'],['works','الأعمال'],['tasks','مهامي'],['exp','العهد'],['ann','التواصل']].map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${IC[k]}${l}${k==='tasks'&&tn?`<span class="badge" style="background:var(--navy)">${tn}</span>`:''}${k==='ann'&&u?`<span class="badge">${u}</span>`:''}${k==='works'&&cu?`<span class="badge">${cu}</span>`:''}</button>`).join('')+(S.me?`<button class="me" data-act="account" aria-label="الحساب والإعدادات"><i>${esc((S.me.full_name||'؟').trim().charAt(0))}</i><span>${esc(S.me.full_name||'')}<small>${isAdmin()?'مدير':'موظف'} · الإعدادات</small></span></button>`:'');
+  const tn=tkOpen().length;if(S.tab==='tasks'||S.tab==='exp')S.lastTE=S.tab;
+  $('#tabs').innerHTML=[['home','الرئيسية'],['works','الأعمال'],['tasks','مهامي'],['exp','العهد'],['ann','التواصل']].map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${IC[k]}${l}${k==='tasks'&&tn?`<span class="badge" style="background:var(--navy)">${tn}</span>`:''}${k==='ann'&&u?`<span class="badge">${u}</span>`:''}${k==='works'&&cu?`<span class="badge">${cu}</span>`:''}</button>${k==='works'?'<span class="tsp" aria-hidden="true"></span>':''}${k==='exp'?`<button data-tab="${S.lastTE==='exp'?'exp':'tasks'}" class="tcomb ${S.tab==='tasks'||S.tab==='exp'?'on':''}">${IC.tasks}مهامي والعهد${tn?`<span class="badge" style="background:var(--navy)">${tn}</span>`:''}</button>`:''}`).join('')+(S.me?`<button class="me" data-act="account" aria-label="الحساب والإعدادات"><i>${esc((S.me.full_name||'؟').trim().charAt(0))}</i><span>${esc(S.me.full_name||'')}<small>${isAdmin()?'مدير':'موظف'} · الإعدادات</small></span></button>`:'');
 }
 function installTip(){
   const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
@@ -1167,14 +1191,15 @@ function installTip(){
   if(standalone||!ios||ls('abn_tip_off'))return'';
   return`<div class="install"><button class="x" data-act="tipoff">×</button>📲 <b>ثبّت التطبيق على جوالك:</b><br>اضغط زر <b>المشاركة</b> أسفل Safari ثم <b>«إضافة إلى الشاشة الرئيسية»</b>.</div>`;
 }
+function teSeg(){return`<div class="seg tes"><button data-tab="tasks" class="${S.tab==='tasks'?'on':''}">مهامي</button><button data-tab="exp" class="${S.tab==='exp'?'on':''}">العهد</button></div>`}
 function renderView(){
   const v=$('#view');
   if(!S.loaded){v.innerHTML='<div class="card"><div class="spin"></div></div>';return}
   const n=S.err?`<div class="notice">${esc(S.err)}</div>`:S.stale?'<div class="stl">جاري تحديث البيانات…</div>':'';
   if(S.tab==='home')v.innerHTML=n+installTip()+vHome();
   else if(S.tab==='works'){if($('#q')&&$('#list')&&$('#errn')){$('#errn').innerHTML=n;drawList()}else{v.innerHTML='<div id="errn">'+n+'</div>'+vWorksShell();drawList()}}
-  else if(S.tab==='tasks'){if($('#tk_t')&&$('#tlist'))drawTasks();else{v.innerHTML=n+vTasksShell();drawTasks()}}
-  else if(S.tab==='exp'){if(!($('#expTop')&&$('#expList')))v.innerHTML=n+vExpShell();drawExp()}
+  else if(S.tab==='tasks'){if($('#tk_t')&&$('#tlist'))drawTasks();else{v.innerHTML=n+teSeg()+vTasksShell();drawTasks()}}
+  else if(S.tab==='exp'){if(!($('#expTop')&&$('#expList')))v.innerHTML=n+teSeg()+vExpShell();drawExp()}
   else if(S.annSeg==='chat'){if($('#gmsg')&&$('#gChat')){const sg=$('#asegs');if(sg)sg.innerHTML=annSegs();drawGChat(false)}else{v.innerHTML=n+'<div id="asegs">'+annSegs()+'</div>'+vGChat();drawGChat(true)}}
   else v.innerHTML=n+'<div id="asegs">'+annSegs()+'</div>'+vAnn();
 }
@@ -1696,9 +1721,31 @@ async function loadDeskAct(){
   const {data,error}=await sb.from('activity').select('*').order('created_at',{ascending:false}).limit(6);
   if(error)return;DH.act=data||[];const el=$('#dhAct');if(el)el.innerHTML=dhActHtml();
 }
+/* ---------- ملخص اليوم في الواجهة: يكتبه ABN من الأعمال الجارية، وينحفظ على الجهاز لين تتغير البيانات (حد 8 مرات باليوم للجهاز) ---------- */
+const BR={busy:false,tried:'',failAt:0};
+function briefCtx(act,all,t){
+  const row=w=>{const k=keyDate(w);return[w.title||'-',typeL(w.type),ST[statusOf(w)].l,stageNow(w),k!=='9'?k:'-',w.hearing||'-'].join(' | ')};
+  const wj=all.filter(w=>statusOf(w)==='done'&&!w.cancelled_at&&w.hearing&&w.hearing>=t);
+  return'تاريخ اليوم: '+t+'\nالموظف: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال اللي نشتغل عليها الحين: '+act.length+'\nالأعمال الجارية (العنوان | النوع | الحالة | المرحلة الحالية | الموعد أو المهلة | الجلسة القادمة):\n'+act.map(row).join('\n')+(wj.length?'\nأعمال مكتملة ولها جلسة قادمة (باقي ما اعتمدها القاضي):\n'+wj.map(w=>(w.title||'-')+' | الجلسة '+w.hearing).join('\n'):'');
+}
+function briefGet(sig){try{const c=JSON.parse(ls('abn_brief')||'null');return c&&S.me&&c.uid===S.me.id&&c.sig===sig?c.text:null}catch(e){return null}}
+async function briefAsk(sig,ctx){
+  if(BR.busy||BR.tried===sig||isDesk()||S.stale||!S.me||Date.now()-BR.failAt<600000)return;
+  let n={};try{n=JSON.parse(ls('abn_brief_n')||'{}')||{}}catch(e){}
+  const day=todayISO();if(n.day!==day)n={day,n:0};if(n.n>=8)return;
+  BR.busy=true;BR.tried=sig;n.n++;ls('abn_brief_n',JSON.stringify(n));
+  try{
+    const tok=(await sb.auth.getSession()).data.session?.access_token;
+    const r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({mode:'brief',context:ctx})});
+    const j=await r.json().catch(()=>null);
+    if(r.ok&&j&&j.text){const text=String(j.text).slice(0,600);ls('abn_brief',JSON.stringify({uid:S.me.id,sig,text}));AI.used=j.used;AI.limit=j.limit;const e=$('.aisum .ait');if(e&&S.tab==='home')e.textContent=text}
+    else BR.failAt=Date.now();
+  }catch(e){BR.failAt=Date.now()}
+  BR.busy=false;
+}
 /* ---------- عبّي من الصور: صور شاشة منصة خبرة ← دالة ai (mode:extract) ← تعبئة الخانات الفاضية فقط. ما ينحفظ شي إلا لما يضغط الموظف حفظ ---------- */
 let AIX=false;
-function aiPickBtn(){return'<div class="aipk"><button type="button" class="abtn alt" data-act="aipick" style="margin:0 0 6px">📷 عبّي من صور القضية</button><div class="meta" id="aipst" style="font-size:12px;line-height:1.7;margin-bottom:12px">ارفع صور شاشة «تفاصيل القضية» و«مهام الخبير» و«محاضر الجلسات» من منصة خبرة (لين 10 صور) والمساعد يعبّي الخانات الفاضية. الصور تنرسل لخدمة Claude وما تنحفظ في البرنامج. راجع الخانات قبل الحفظ.</div></div>'}
+function aiPickBtn(){return'<div class="aipk"><button type="button" class="abtn alt" data-act="aipick" style="margin:0 0 6px">📷 عبّي من صور القضية</button><div class="meta" id="aipst" style="font-size:12px;line-height:1.7;margin-bottom:12px">ارفع صور شاشة «تفاصيل القضية» و«مهام الخبير» و«محاضر الجلسات» من منصة خبرة (لين 10 صور) و ABN يعبّي الخانات الفاضية. الصور تنرسل لخدمة Claude وما تنحفظ في البرنامج. راجع الخانات قبل الحفظ.</div></div>'}
 function aiPick(){
   if(AIX)return;let i=$('#aifile');
   if(!i){i=document.createElement('input');i.type='file';i.id='aifile';i.accept='image/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);i.addEventListener('change',()=>{const fs=[...i.files];i.value='';if(fs.length)aiFill(fs)})}
@@ -1740,7 +1787,7 @@ async function aiFill(files){
   let msg='تعذر قراءة الصور، تأكد من الاتصال وحاول مرة ثانية.';
   try{
     const images=[];for(const f of files)images.push(await aiImg(f));
-    st('المساعد يقرأ '+images.length+(images.length>2?' صور':' صورة')+'… ياخذ لين دقيقة، لا تسكّر النافذة.');
+    st('ABN يقرأ '+images.length+(images.length>2?' صور':' صورة')+'… ياخذ لين دقيقة، لا تسكّر النافذة.');
     const tok=(await sb.auth.getSession()).data.session?.access_token;
     const r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({mode:'extract',images})});
     const j=await r.json().catch(()=>null);
@@ -1748,7 +1795,7 @@ async function aiFill(files){
     else if(r.status===429)msg='وصلت الحد اليومي ('+((j&&j.limit)||60)+'). جرّب بكرة.';
     else if(r.status===401)msg='انتهت الجلسة، سجّل دخولك من جديد.';
     else if(r.status===413||(j&&j.error==='big'))msg='حجم الصور كبير. جرّب صور أقل.';
-    else if(j&&j.error==='parse')msg='المساعد ما قدر يطلّع الخانات من الصور. جرّب صور أوضح.';
+    else if(j&&j.error==='parse')msg='ABN ما قدر يطلّع الخانات من الصور. جرّب صور أوضح.';
     else if(j&&j.error==='ai')msg='خدمة الذكاء الاصطناعي ما ردّت (ممكن الرصيد خلص أو المفتاح انتهى). كلّم حسام.';
   }catch(e){}
   AIX=false;bt(false);st(msg);
@@ -1756,7 +1803,7 @@ async function aiFill(files){
 /* ---------- المساعد الذكي: خانة سؤال ← دالة ai على Supabase ← Claude. يقرأ ويجاوب فقط، ما يعدّل شي ---------- */
 const AI={msgs:[],busy:false,used:null,limit:null};
 function aiCtx(){
-  const row=w=>{const d=doneAt(w),k=keyDate(w);return[w.code||'-',w.title||'-',w.client||'-',typeL(w.type),ST[statusOf(w)].l,stageNow(w),pctOf(w)+'%',w.received||'-',k!=='9'?k:'-',w.hearing||'-',w.ref||'-',d?toISO(new Date(d)):'-'].join(' | ')};
+  const row=w=>{const d=doneAt(w),k=keyDate(w);return[w.code||'-',w.title||'-',w.client||'-',typeL(w.type),statusOf(w)==='done'&&w.hearing&&w.hearing>=todayISO()?'مكتمل — باقي ما اعتمده القاضي (له جلسة قادمة مؤكدة)':ST[statusOf(w)].l,stageNow(w),pctOf(w)+'%',w.received||'-',k!=='9'?k:'-',w.hearing||'-',w.ref||'-',d?toISO(new Date(d)):'-'].join(' | ')};
   return'تاريخ اليوم: '+todayISO()+'\nالموظف اللي يسأل: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال: '+S.works.length+'\nالأعمال (الرمز | العنوان | العميل | النوع | الحالة | المرحلة الحالية | نسبة الإنجاز | تاريخ الاستلام | الموعد أو المهلة | الجلسة القادمة | رقم القضية | تاريخ الإنجاز):\n'+S.works.map(row).join('\n')+aiBriefs();
 }
 function aiBriefs(){
@@ -1770,7 +1817,7 @@ const aiFmt=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
 function aiHtml(){
   const tips=['وش الأعمال المتأخرة؟','وش مواعيد هذا الأسبوع؟','لخّص لي وضع القضايا'];
   const list=AI.msgs.length?AI.msgs.map(m=>`<div class="aim ${m.role==='user'?'u':'a'}${m.err?' er':''}">${m.role==='user'?esc(m.content):aiFmt(m.content)}</div>`).join(''):`<div class="aie"><b>اسأل عن أعمال المكتب أو اطلب صياغة</b><div class="wrap" style="justify-content:center;margin-top:10px">${tips.map(x=>`<button class="chip" data-aiq="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
-  return`<div class="row" style="margin-bottom:8px"><h2 style="font-size:18px">✨ المساعد الذكي</h2><span style="display:flex;gap:6px;align-items:center">${AI.msgs.length?'<button class="lnk" data-act="ainew" style="font-size:13px;font-weight:600;color:#8A6A1F">محادثة جديدة</button>':''}<button class="x" data-act="close">×</button></span></div>
+  return`<div class="row" style="margin-bottom:8px"><h2 style="font-size:18px">✨ ABN</h2><span style="display:flex;gap:6px;align-items:center">${AI.msgs.length?'<button class="lnk" data-act="ainew" style="font-size:13px;font-weight:600;color:#8A6A1F">محادثة جديدة</button>':''}<button class="x" data-act="close">×</button></span></div>
   <div id="aiList">${list}${AI.busy?'<div class="aim a"><span class="aid">يكتب…</span></div>':''}</div>
   <div class="aibar"><textarea id="aiq" rows="2" maxlength="2000" placeholder="اكتب سؤالك…"${AI.busy?' disabled':''}></textarea><button class="primary" data-act="aisend" style="width:auto;padding:0 18px;margin:0"${AI.busy?' disabled':''}>إرسال</button></div>
   <div class="meta" style="font-size:11.5px;margin-top:8px;line-height:1.7">سؤالك وقائمة الأعمال ومهمة الخبير وملخص القضايا (بدون التسعير والملاحظات والمحادثات) تنرسل لخدمة Claude. الرد مسودة، راجعه قبل ما تعتمد عليه.${AI.used!=null?' · استخدمت '+AI.used+' من '+AI.limit+' اليوم':''}</div>`;
@@ -1780,7 +1827,7 @@ function openAi(){S.sheet={kind:'ai'};openSheet(aiHtml());const l=$('#aiList');i
 async function aiSend(text){
   if(AI.busy)return;const q=$('#aiq');const t=String(text!=null?text:(q?q.value:'')).trim().slice(0,2000);if(!t)return;
   AI.msgs.push({role:'user',content:t});AI.busy=true;if(q)q.value='';aiDraw();
-  let out=null,err='تعذر الوصول للمساعد، تأكد من الاتصال وحاول مرة ثانية';
+  let out=null,err='تعذر الوصول لـ ABN، تأكد من الاتصال وحاول مرة ثانية';
   try{
     const tok=(await sb.auth.getSession()).data.session?.access_token;
     const hist=AI.msgs.filter(m=>!m.err).slice(-12);while(hist.length&&hist[0].role!=='user')hist.shift();
@@ -1814,6 +1861,10 @@ function achChip(){return` <span class="mwrap"><button class="mchip" data-act="a
 function achMenu(){
   const cur=ymNow();
   return`<div id="achMenu" role="menu"><div class="amh">الإنجاز الشهري</div>${achMonths().map(ym=>{const n=achOf(ym).done.length;return`<button role="menuitem" data-ach="${ym}"><span>${ymL(ym)}${ym===cur?' <em>الشهر الحالي</em>':''}</span><b${n?' class="has"':''}>${n?n+' مكتملة':'—'}</b></button>`}).join('')}</div>`;
+}
+function openAchList(){
+  S.sheet={kind:'achl'};const cur=ymNow();
+  openSheet(`<div class="row" style="margin-bottom:8px"><h2 style="font-size:18px">الإنجاز الشهري</h2><button class="x" data-act="close">×</button></div><div class="sgrp">${achMonths().map(ym=>{const n=achOf(ym).done.length;return`<button class="srow" data-ach="${ym}"><span>${ymL(ym)}${ym===cur?'<small>الشهر الحالي</small>':''}</span><b style="font-size:13px;font-weight:600;white-space:nowrap;color:${n?'#1C6B43':'var(--mute)'}">${n?n+' مكتملة':'—'}</b>${I2.chev}</button>`}).join('')}</div>`);
 }
 function openAch(ym){
   S.achOpen=false;renderTop();
@@ -1883,8 +1934,19 @@ function calGo(d){DH.day=null;DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el
   const an=[...S.anns].sort((a,b)=>tsMs(b.created_at)-tsMs(a.created_at))[0];
   const alc=ar.length?`<div class="dhp" style="border-inline-start:4px solid var(--red)"><h2>يحتاج إجراء</h2><div style="margin-top:4px">${ar.slice(0,6).map(al).join('')}</div></div>`:'';
   const evc=`<div class="dhp"><div class="row"><h2>المواعيد القادمة</h2></div>${ev.length?ev.slice(0,5).map(x=>{const[,m,d]=x.d.split('-').map(Number);return`<div class="hear" data-open="${esc(x.w.id)}"><div class="cal"><b>${d}</b><small>${MONTHS[m-1]}</small></div><div style="flex:1;min-width:0"><b style="display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.l)}</b><span class="meta" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.w.title)}</span></div></div>`}).join(''):'<div class="meta" style="padding:10px 0">ما فيه مواعيد قادمة.</div>'}</div>`;
+  const tdv=ev.filter(x=>x.d===t),nxv=ev.find(x=>x.d>t),qt=x=>'«'+x+'»',nD=n=>n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يوم';
+  let s1=tdv.length?(tdv.length===1?'عندك اليوم '+tdv[0].l+' '+qt(tdv[0].w.title):'عندك اليوم '+tdv.length+' مواعيد، أولها '+tdv[0].l+' '+qt(tdv[0].w.title)):'ما عندك شي ينتهي اليوم';
+  if(late.length){const k=keyDate(late[0]),n=k!=='9'?dayDiff(k,t):0,j=tdv.length?'، و':'، بس ';s1+=late.length===1?j+qt(late[0].title)+' فاته الموعد'+(n>0?' من '+nD(n):''):j+'فيه '+(late.length===2?'عملين فاتهم':late.length+' أعمال فاتها')+' الموعد'}
+  else if(!tdv.length)s1+=' ولا فيه شي متأخر';
+  let s2='';if(nxv){const[,m2,d2]=nxv.d.split('-').map(Number),n=dayDiff(t,nxv.d);s2=' أقرب موعد '+(n===1?'بكرة':'بعد '+nD(n))+' ('+d2+' '+MONTHS[m2-1]+'): '+nxv.l+' '+qt(nxv.w.title)+'.'}
+  const dsum=act.length?s1+'.'+s2:'ما فيه أعمال قائمة الحين.';
+  const wj=all.filter(w=>statusOf(w)==='done'&&!w.cancelled_at&&w.hearing&&w.hearing>=t).length;
+  const dloc=act.length?dsum+' نشتغل الحين على '+(act.length===1?'عمل واحد':act.length===2?'عملين':act.length<=10?act.length+' أعمال':act.length+' عمل')+'.'+(wj?' وفيه '+(wj===1?'عمل مكتمل باقي ما اعتمده':wj===2?'عملين مكتملين باقي ما اعتمدهم':wj+' مكتملة باقي ما اعتمدها')+' الشيخ.':''):dsum;
+  const bsig=[t,act.length,late.map(w=>w.id).join(','),tdv.map(x=>x.w.id+x.l).join(','),nxv?nxv.d+nxv.w.id:'',wj].join('|'),btx=briefGet(bsig);
+  if(!btx&&act.length)setTimeout(()=>briefAsk(bsig,briefCtx(act,all,t)),0);
+  const mtop=`<button class="aisum" data-act="ai" aria-label="ملخص اليوم، اضغط لفتح ABN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span class="ait">${esc(btx||dloc)}</span></button><button class="qkm" data-act="qk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>ابحث باسم العمل أو رقم القضية</span></button>`;
   if(Date.now()-DH.at>15000){DH.at=Date.now();setTimeout(loadDeskAct,0);setTimeout(loadDeskRem,0)}
-  return`<div class="dh"><div class="kps">${kp('متوسط الإنجاز',avg+'%','للأعمال القائمة')+kp('أعمال قائمة',act.length,dueW?dueW+' موعدها هذا الأسبوع':'ما فيه مواعيد هذا الأسبوع',dueW?'#B45309':'')+kp('أُنجزت هذا الشهر',doneM,'الشهر الماضي: '+doneP,'','hi')+kp('متأخرة عن موعدها',late.length,late.length?'تحتاج متابعة':'ما فيه تأخير',late.length?'var(--red)':'var(--green)')+kp('لم تبدأ',nw.length,'قيد التنفيذ: '+pr.length)}</div>
+  return`<div class="dh">${mtop}<div class="kps">${kp('متوسط الإنجاز',avg+'%','للأعمال القائمة')+kp('أعمال قائمة',act.length,dueW?dueW+' موعدها هذا الأسبوع':'ما فيه مواعيد هذا الأسبوع',dueW?'#B45309':'')+`<div class="kp hi"><small>أُنجزت هذا الشهر</small><b>${doneM}</b><span>الشهر الماضي: ${doneP}</span><button class="mchipm" data-act="achlist" aria-label="الإنجاز الشهري للأشهر الماضية">${MONTHS[new Date().getMonth()]} <i aria-hidden="true">▾</i></button></div>`+kp('متأخرة عن موعدها',late.length,late.length?'تحتاج متابعة':'ما فيه تأخير',late.length?'var(--red)':'var(--green)')+kp('لم تبدأ',nw.length,'قيد التنفيذ: '+pr.length)}</div>
   <div>${isDesk()?'':alc+evc}<div class="dhp"><div class="row"><h2>الأعمال</h2><button class="lnk" data-tab="works">عرض الكل</button></div>
   <div class="chips" style="margin:12px 0 0">${chip('all','الكل',act.length)+chip('prog','قيد التنفيذ',pr.length)+chip('late','متأخرة',late.length)+chip('new','لم تبدأ',nw.length)}</div>
   ${rows.length?!isDesk()?`<div class="mrs">${rows.map(mr).join('')}</div>`:`<table class="dht"><thead><tr><th>العمل والعميل</th><th>النوع</th><th>المرحلة الحالية</th><th>الموعد</th><th>الإنجاز</th><th>الحالة</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty" style="padding:28px 0">${all.length?'ما فيه أعمال بهذا الفلتر.':'ما فيه أعمال بعد. اضغط «عمل جديد» لإضافة أول عمل.'}</div>`}
@@ -2158,6 +2220,7 @@ document.addEventListener('click',async e=>{
     case'calnext':calGo(1);break;
     case'calnow':calGo(0);break;
     case'ai':openAi();break;
+    case'achlist':openAchList();break;
     case'aipick':aiPick();break;
     case'aisend':aiSend();break;
     case'ainew':AI.msgs=[];aiDraw();break;
