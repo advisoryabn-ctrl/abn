@@ -390,6 +390,8 @@ body[data-pg=home] main{max-width:1560px}
 .srow.dng>i{background:#FDECEA;color:var(--red)}
 .srow>span.arm{color:var(--red)}
 .input,.f input,.f select,.f textarea,.drow input{border-color:#C6CEDB}
+.splus{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--navy);font-size:26px;line-height:1;font-weight:400;display:grid;place-items:center;cursor:pointer;padding:0}
+.splus:disabled{opacity:.5}
 .sesr{border-bottom:1px solid #EEE8DA}
 .sesr:last-of-type{border-bottom:0}
 .sesh{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:none;border:0;padding:8px 0;text-align:right;font:inherit;color:var(--navy);cursor:pointer}
@@ -533,7 +535,7 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 <div id="toast"></div>
 
 <script>
-const APP_V='2026.12.14.1';
+const APP_V='2026.12.14.2';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -1799,8 +1801,8 @@ function drawSess(){
   const list=sh.serr?'<div class="notice" style="margin:10px 0 0">تعذر تحميل الجلسات. تأكد من الاتصال.</div>':ss==null?'<div class="meta" style="padding:10px 0">جاري التحميل…</div>':ss.length?sessSort(ss).map(row).join(''):(nw.length?'':'<div class="meta" style="padding:10px 0">ما فيه محاضر جلسات محفوظة.</div>');
   const pend=nw.length?`<div class="sesp"><b>${nw.length===1?'جلسة جديدة':nw.length+' جلسات جديدة'} من الصور — راجعها قبل الحفظ</b>${nw.map(x=>`<span class="blb">جلسة ${x.d?fmtD(x.d):'بدون تاريخ'}</span><div class="bx sesb">${esc(x.t)}</div>`).join('')}<button class="primary" data-act="ssave">حفظ ${nw.length===1?'الجلسة':'الجلسات'}</button><button class="abtn alt" data-act="snewx">إلغاء</button></div>`:'';
   const man=sh.sman?`<div class="sesp"><div class="fld"><label class="lbl">تاريخ الجلسة</label><input type="date" class="input" id="s_d"></div><div class="fld"><label class="lbl">نص المحضر</label><textarea class="input" id="s_t" rows="6" maxlength="60000" placeholder="الصق نص المحضر من منصة خبرة"></textarea></div><button class="primary" data-act="smansave">حفظ الجلسة</button><button class="abtn alt" data-act="smanx">إلغاء</button></div>`:'';
-  const add=w.cancelled_at||nw.length||sh.sman?'':`<button class="abtn alt" data-act="spick" ${sh.sbusy?'disabled':''} style="margin:10px 0 6px">📷 إضافة جلسة من الصور</button><button class="lnk" data-act="sman" style="font-size:13px;color:var(--mute)">أو الصق النص بنفسك</button>`;
-  el.innerHTML=`<div class="card"><b>محاضر الجلسات${ss&&ss.length?' ('+ss.length+')':''}</b>${list}${pend}${man}${add}<div class="meta" id="spst" style="font-size:12px;line-height:1.7;margin-top:6px">${esc(sh.smsg||'ارفع صور «محضر الجلسة» من منصة خبرة (لين 10 صور)، وABN ينسخ الكلام كما هو. الصور ما تنحفظ.')}</div></div>`;
+  const canAdd=!(w.cancelled_at||nw.length||sh.sman),plus=canAdd?`<button class="splus" data-act="spick" ${sh.sbusy?'disabled':''} aria-label="إضافة جلسة من الصور">+</button>`:'',add=canAdd?`<button class="lnk" data-act="sman" style="font-size:13px;color:var(--mute);margin-top:8px">أو الصق النص بنفسك</button>`:'';
+  el.innerHTML=`<div class="card"><div class="row"><b>محاضر الجلسات${ss&&ss.length?' ('+ss.length+')':''}</b>${plus}</div>${list}${pend}${man}${add}<div class="meta" id="spst" style="font-size:12px;line-height:1.7;margin-top:6px">${esc(sh.smsg||'ارفع صور «محضر الجلسة» من منصة خبرة (لين 10 صور)، وABN ينسخ الكلام كما هو. الصور ما تنحفظ.')}</div></div>`;
 }
 function sessSt(t){const sh=S.sheet;if(sh&&sh.kind==='detail'){sh.smsg=t;const e=$('#spst');if(e)e.textContent=t}}
 function sessPick(){
