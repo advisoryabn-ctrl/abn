@@ -65,7 +65,7 @@ main{padding:0 14px;margin-top:-40px;position:relative}
 .wcard:active{transform:scale(.985)}
 .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
 .type{background:#EAF1FA;color:var(--blue)}
-.st-new{background:#EEF0F4;color:#55617A}.st-prog{background:#E7F0FB;color:var(--blue2)}.st-late{background:#FDECEA;color:var(--red)}.st-done{background:#E6F4EC;color:var(--green)}
+.st-new{background:#EEF0F4;color:#55617A}.st-offer{background:#F6EFD9;color:#8A6A1F}.st-prog{background:#E7F0FB;color:var(--blue2)}.st-late{background:#FDECEA;color:var(--red)}.st-done{background:#E6F4EC;color:var(--green)}
 .wcard h3{font-size:15.5px;font-weight:700;margin:9px 0 2px;line-height:1.5}
 .meta{font-size:12.5px;color:var(--mute)}
 .meta b{color:var(--ink)}
@@ -535,7 +535,7 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 <div id="toast"></div>
 
 <script>
-const APP_V='2026.12.14.2';
+const APP_V='2026.12.15.1';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -551,7 +551,10 @@ const TYPES={
 /* مسار القضية المحاسبية */
 const FLOW=[['offer','استلام القضية وإرسال التسعير'],['accept','انتظار قبول العميل'],['pay','انتظار الدفع'],['expert','تعيين الخبير'],['report','إعداد التقرير الأولي'],['objection','مهلة الاعتراض'],['revise','تعديل التقرير وإرسال النهائي'],['done','مكتملة']];
 const FL=Object.fromEntries(FLOW);FL.rejected='العروض المرفوضة';
-const PCT={offer:5,accept:15,pay:30,expert:45,report:60,objection:80,revise:90,done:100,rejected:0};
+const PCT={offer:0,accept:0,pay:0,expert:10,report:30,objection:75,revise:90,done:100,rejected:0};
+const OFFS=['offer','accept','pay'];
+const isOffer=w=>isFlow(w)&&!w.cancelled_at&&OFFS.includes(eff(w).stage);
+function pill(w,s,txt,attr){const o=isOffer(w)&&s!=='late';return`<span class="pill ${o?'st-offer':ST[s].c}"${attr||''}>${txt||(o?'عرض سعر':ST[s].l)}</span>`}
 /* [نص الزر، المرحلة التالية، التاريخ الذي يُسجَّل] */
 const ACTS={
   offer:[['تم إرسال العرض للعميل','accept','offer']],
@@ -1088,7 +1091,7 @@ async function backup(){
     const wk=id=>works.find(w=>w.id===id)||{};
     const dt=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('sv-SE',{timeZone:'Asia/Riyadh'}).slice(0,16)};
     const STT={new:'جديد',prog:'جاري',late:'متأخر',done:'منجز',rej:'مرفوض',can:'ملغي'};
-    const W=works.map(w=>{const fl=isFlow(w),st=Array.isArray(w.steps)?w.steps:[];const r={'الرمز':w.code||'','النوع':(TYPES[w.type]||{}).label||w.type,'العنوان':w.title||'','العميل':w.client||'','المرجع':w.ref||'','الحالة':STT[statusOf(w)]||'','المرحلة':fl?FL[eff(w).stage]||'':st.length?st.filter(x=>x.done).length+' من '+st.length:'','موعد التسليم':w.due||'','الجلسة':w.hearing||'','سبب الإلغاء':w.cancel_reason||'','مهمة الخبير':(w.brief&&w.brief.task)||'','سنوات الخبرة المطلوبة':(w.brief&&w.brief.exp)||'','ملخص القضية':(w.brief&&w.brief.sum)||'','التسعير':w.brief&&w.brief.price!=null?w.brief.price:'','مبلغ النزاع':w.brief&&w.brief.amount!=null?w.brief.amount:''};
+    const W=works.map(w=>{const fl=isFlow(w),st=Array.isArray(w.steps)?w.steps:[];const r={'الرمز':w.code||'','النوع':(TYPES[w.type]||{}).label||w.type,'العنوان':w.title||'','العميل':w.client||'','المرجع':w.ref||'','الحالة':isOffer(w)?'عرض سعر':STT[statusOf(w)]||'','المرحلة':fl?FL[eff(w).stage]||'':st.length?st.filter(x=>x.done).length+' من '+st.length:'','موعد التسليم':w.due||'','الجلسة':w.hearing||'','سبب الإلغاء':w.cancel_reason||'','مهمة الخبير':(w.brief&&w.brief.task)||'','سنوات الخبرة المطلوبة':(w.brief&&w.brief.exp)||'','ملخص القضية':(w.brief&&w.brief.sum)||'','التسعير':w.brief&&w.brief.price!=null?w.brief.price:'','مبلغ النزاع':w.brief&&w.brief.amount!=null?w.brief.amount:''};
       FDATES.forEach(([k,l])=>{r[l]=(w.flow&&w.flow.dates&&w.flow.dates[k])||(k==='received'?w.received||'':'')});
       r['سبب الرفض']=(w.flow&&w.flow.reason)||'';r['تاريخ الإنجاز']=w.completed_at?String(w.completed_at).slice(0,10):'';r['أضافه']=nm(w.created_by);r['تاريخ الإضافة']=dt(w.created_at);r['في سلة المحذوفات منذ']=dt(w.deleted_at);r['flow']=w.flow?JSON.stringify(w.flow):'';r['steps']=st.length?JSON.stringify(st):'';r['id']=w.id;return r});
     const ST=[],N=[];
@@ -1221,7 +1224,7 @@ function wcard(w){
   if(w.cancelled_at)foot=`<span><b>ملغي</b></span><span>${esc(w.cancel_reason||'')}</span>`;
   else if(isFlow(w)){const e=eff(w);foot=`<span><b>${esc(FL[e.stage])}</b></span><span>${e.stage==='done'?(apv(w)?'معتمدة من الشيخ ✓':'بانتظار اعتماد الشيخ'):esc(dlText(e))}</span>`}
   else{const st=w.steps||[];foot=`<span><b>${p}%</b> · ${st.filter(x=>x.done).length}/${st.length} مراحل</span><span>${w.due?'التسليم '+fmtD(w.due):'بدون موعد'}</span>`}
-  return`<div class="wcard" data-open="${esc(w.id)}"><div class="row"><span class="pill type">${esc(typeL(w.type))}</span><span class="pill ${ST[s].c}">${ST[s].l}</span></div><h3>${esc(w.title)}${unreadOf(w.id).length?` <span class="cbadge">💬 ${unreadOf(w.id).length}</span>`:''}</h3><div class="meta">${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):''}</div>${bar(p,s)}<div class="row meta">${foot}</div></div>`;
+  return`<div class="wcard" data-open="${esc(w.id)}"><div class="row"><span class="pill type">${esc(typeL(w.type))}</span>${pill(w,s)}</div><h3>${esc(w.title)}${unreadOf(w.id).length?` <span class="cbadge">💬 ${unreadOf(w.id).length}</span>`:''}</h3><div class="meta">${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):''}</div>${isOffer(w)?'':bar(p,s)}<div class="row meta">${foot}</div></div>`;
 }
 /* ---------- بطاقة دراسة الطلب ومهمة الخبير ---------- */
 const BSZ={s:'صغير',m:'متوسط',b:'كبير'};
@@ -1394,7 +1397,7 @@ function qkDraw(){
   const q=$('#qki').value.trim().toLowerCase(),ord={late:0,prog:1,new:2,done:3,rej:4,can:5};
   qkRes=S.works.filter(w=>!q||[w.title,w.client,w.ref,w.code,typeL(w.type)].join(' ').toLowerCase().includes(q)).sort((a,b)=>ord[statusOf(a)]-ord[statusOf(b)]).slice(0,8);
   if(qkSel>=qkRes.length)qkSel=0;
-  $('#qkr').innerHTML=qkRes.length?qkRes.map((w,i)=>{const st=statusOf(w);return`<div class="qkrow ${i===qkSel?'on':''}" data-qk="${esc(w.id)}"><div style="min-width:0"><b>${esc(w.title)}</b><span class="meta">${esc([w.client,w.ref,w.code].filter(Boolean).join(' · '))}</span></div><span class="pill ${ST[st].c}">${ST[st].l}</span></div>`}).join(''):'<div class="meta" style="padding:14px">ما لقيت شي بهذا الاسم.</div>';
+  $('#qkr').innerHTML=qkRes.length?qkRes.map((w,i)=>{const st=statusOf(w);return`<div class="qkrow ${i===qkSel?'on':''}" data-qk="${esc(w.id)}"><div style="min-width:0"><b>${esc(w.title)}</b><span class="meta">${esc([w.client,w.ref,w.code].filter(Boolean).join(' · '))}</span></div>${pill(w,st)}</div>`}).join(''):'<div class="meta" style="padding:14px">ما لقيت شي بهذا الاسم.</div>';
 }
 function qkGo(id){qkClose();if(S.sheet)closeSheet();if(S.tab!=='works'){S.tab='works';window.scrollTo(0,0);renderAll()}openDetail(id)}
 function markSel(){
@@ -1436,11 +1439,11 @@ function flowBody(w){
   const track=FLOW.slice(0,7).map(([k,l],i)=>{const ok=e.base==='done'||(e.base!=='rejected'&&i<idx)||(e.stage==='done');const cur=!ok&&k===e.base;return`<li class="${ok?'ok':cur?'cur':''}"><i>${ok?'✓':''}</i>${esc(l)}</li>`}).join('');
   const acts=w.cancelled_at?'':actsFor(w).map((a,i)=>`<button class="abtn ${a[1]==='rejected'?'no':a[2]==='approved'?'':i>0||a[1]==='reopen'||e.base==='done'?'alt':''}" data-fact="${i}">${esc(a[0])}</button>`).join('');
   const dates=FDATES.map(([k,l])=>{const v=k==='received'?w.received:d[k];const miss=open&&NEED[k]&&idx>=NEED[k]&&!v;return`<div class="drow ${miss?'miss':''}"><label>${esc(l)}${miss?' — ناقص':''}</label><input type="date" data-fdate="${k}" value="${esc(v)}"><button type="button" class="dclr" data-clr="1">مسح</button></div>`}).join('');
-  return`<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><span class="pill type">${esc(typeL(w.type))}</span><span class="pill ${ST[s].c}">${ST[s].l}</span>${e.stage==='done'?(apv(w)?'<span class="pill st-done">معتمد من الشيخ ✓</span>':'<span class="pill st-new">بانتظار اعتماد الشيخ</span>'):''}</div>
+  return`<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><span class="pill type">${esc(typeL(w.type))}</span>${pill(w,s)}${e.stage==='done'?(apv(w)?'<span class="pill st-done">معتمد من الشيخ ✓</span>':'<span class="pill st-new">بانتظار اعتماد الشيخ</span>'):''}</div>
   <h2 style="font-size:19px;margin:10px 0 2px;line-height:1.5">${esc(w.title)}</h2><div class="meta">${esc(w.client||'—')}</div>
   <div class="info"><div><small>رقم القضية</small><b>${esc(w.ref||'—')}</b></div><div><small>الرقم المرجعي</small><b dir="ltr">${esc(w.code||'—')}</b></div><div><small>${w.hearing&&w.hearing<todayISO()?'آخر جلسة (فاتت)':'الجلسة القادمة'}</small><b>${fmtD(w.hearing)}</b></div><div><small>تاريخ الاستلام</small><b>${fmtD(w.received)}</b></div></div>
   <div id="dBrief"></div><div id="dSess"></div>
-  <div class="card"><div class="row" style="align-items:flex-end"><b>${esc(FL[e.stage])}</b><span class="big" style="font-size:28px">${p}%</span></div>${bar(p,s)}
+  <div class="card"><div class="row" style="align-items:flex-end"><b>${esc(FL[e.stage])}</b><span class="big" style="font-size:28px">${isOffer(w)?'<span class="meta" style="font-weight:600">النسبة تبدأ بعد الدفع</span>':p+'%'}</span></div>${isOffer(w)?'':bar(p,s)}
   <div class="meta">${w.cancelled_at?'ملغي':esc(dlText(e))}${!w.cancelled_at&&e.stage==='done'?(apv(w)?' · اعتمده الشيخ '+fmtD(d.approved):' · بانتظار اعتماد الشيخ'):''}${open&&e.dl?' · آخر موعد '+fmtD(e.dl):''}${e.stage==='rejected'&&w.flow.reason?' · '+esc(w.flow.reason):''}</div>
   <ul class="track">${track}</ul>
   <div class="fld" style="margin-top:10px"><label class="lbl">تاريخ الإجراء</label><input type="date" id="adate" class="input" value="${todayISO()}"></div>${acts}</div>
@@ -1449,7 +1452,7 @@ function flowBody(w){
 }
 function stepsBody(w){
   const p=pctOf(w),s=statusOf(w),st=w.steps||[],ds=docStep(w),dl=w.type==='fs'&&S.sheet&&S.sheet.id===w.id?(S.sheet.docs||[]).filter(dLate).length:0;
-  return`<div class="row" style="justify-content:flex-start"><span class="pill type">${esc(typeL(w.type))}</span><span class="pill ${ST[s].c}">${ST[s].l}</span></div>
+  return`<div class="row" style="justify-content:flex-start"><span class="pill type">${esc(typeL(w.type))}</span>${pill(w,s)}</div>
   <h2 style="font-size:19px;margin:10px 0 2px;line-height:1.5">${esc(w.title)}</h2><div class="meta">${esc(w.client||'—')}</div>
   <div class="info"><div><small>تاريخ الاستلام</small><b>${fmtD(w.received)}</b></div><div><small>موعد التسليم</small><b>${fmtD(w.due)}</b></div><div><small>رقم القضية / المرجع</small><b>${esc(w.ref||'—')}</b></div><div><small>${w.code?'الرقم المرجعي':'الجلسة القادمة'}</small><b dir="${w.code?'ltr':'rtl'}">${w.code?esc(w.code):fmtD(w.hearing)}</b></div></div>
   <div id="dBrief"></div><div id="dSess"></div>
@@ -1737,10 +1740,10 @@ async function loadDeskAct(){
 }
 /* ---------- ملخص اليوم في الواجهة: يكتبه ABN من الأعمال الجارية، وينحفظ على الجهاز لين تتغير البيانات (حد 8 مرات باليوم للجهاز) ---------- */
 const BR={busy:false,tried:'',failAt:0};
-function briefCtx(act,all,t){
+function briefCtx(act,all,t,offs){
   const row=w=>{const k=keyDate(w);return[w.title||'-',typeL(w.type),ST[statusOf(w)].l,stageNow(w),k!=='9'?k:'-',w.hearing||'-'].join(' | ')};
   const wj=all.filter(w=>statusOf(w)==='done'&&!w.cancelled_at&&w.hearing&&w.hearing>=t);
-  return'تاريخ اليوم: '+t+'\nالموظف: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال اللي نشتغل عليها الحين: '+act.length+'\nالأعمال الجارية (العنوان | النوع | الحالة | المرحلة الحالية | الموعد أو المهلة | الجلسة القادمة):\n'+act.map(row).join('\n')+(()=>{const h=all.filter(w=>w.hearing&&w.hearing>t&&!w.cancelled_at&&!['rej','can'].includes(statusOf(w))).sort((a,b)=>a.hearing<b.hearing?-1:1)[0];return h?'\nأقرب جلسة قادمة: '+(h.title||'-')+' | '+h.hearing:''})()+(wj.length?'\nأعمال مكتملة ولها جلسة قادمة (باقي ما اعتمدها القاضي):\n'+wj.map(w=>(w.title||'-')+' | الجلسة '+w.hearing).join('\n'):'');
+  return'تاريخ اليوم: '+t+'\nالموظف: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال اللي نشتغل عليها الحين: '+act.length+'\nعدد عروض الأسعار المعلقة (ما بدأ الشغل فيها بعد، ما تُحسب من الأعمال اللي نشتغل عليها): '+((offs||[]).length)+'\nالأعمال الجارية (العنوان | النوع | الحالة | المرحلة الحالية | الموعد أو المهلة | الجلسة القادمة):\n'+act.map(row).join('\n')+((offs||[]).length?'\nعروض الأسعار المعلقة (العنوان | النوع | الحالة | المرحلة الحالية | المهلة | الجلسة):\n'+offs.map(row).join('\n')+'\nاذكر عدد عروض الأسعار المعلقة في جملة قصيرة وحدة.':'')+(()=>{const h=all.filter(w=>w.hearing&&w.hearing>t&&!w.cancelled_at&&!['rej','can'].includes(statusOf(w))).sort((a,b)=>a.hearing<b.hearing?-1:1)[0];return h?'\nأقرب جلسة قادمة: '+(h.title||'-')+' | '+h.hearing:''})()+(wj.length?'\nأعمال مكتملة ولها جلسة قادمة (باقي ما اعتمدها القاضي):\n'+wj.map(w=>(w.title||'-')+' | الجلسة '+w.hearing).join('\n'):'');
 }
 function briefGet(sig){try{const c=JSON.parse(ls('abn_brief')||'null');return c&&S.me&&c.uid===S.me.id&&c.sig===sig?c.text:null}catch(e){return null}}
 async function briefAsk(sig,ctx){
@@ -1908,7 +1911,7 @@ async function aiFill(files){
 /* ---------- المساعد الذكي: خانة سؤال ← دالة ai على Supabase ← Claude. يقرأ ويجاوب فقط، ما يعدّل شي ---------- */
 const AI={msgs:[],busy:false,used:null,limit:null};
 function aiCtx(){
-  const row=w=>{const d=doneAt(w),k=keyDate(w);return[w.code||'-',w.title||'-',w.client||'-',typeL(w.type),statusOf(w)==='done'&&w.hearing&&w.hearing>=todayISO()?'مكتمل — باقي ما اعتمده القاضي (له جلسة قادمة مؤكدة)':ST[statusOf(w)].l,stageNow(w),pctOf(w)+'%',w.received||'-',k!=='9'?k:'-',w.hearing||'-',w.ref||'-',d?toISO(new Date(d)):'-'].join(' | ')};
+  const row=w=>{const d=doneAt(w),k=keyDate(w);return[w.code||'-',w.title||'-',w.client||'-',typeL(w.type),statusOf(w)==='done'&&w.hearing&&w.hearing>=todayISO()?'مكتمل — باقي ما اعتمده القاضي (له جلسة قادمة مؤكدة)':ST[statusOf(w)].l,stageNow(w),isOffer(w)?'عرض سعر (ما بدأ الشغل)':pctOf(w)+'%',w.received||'-',k!=='9'?k:'-',w.hearing||'-',w.ref||'-',d?toISO(new Date(d)):'-'].join(' | ')};
   return'تاريخ اليوم: '+todayISO()+'\nالموظف اللي يسأل: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال: '+S.works.length+'\nالأعمال (الرمز | العنوان | العميل | النوع | الحالة | المرحلة الحالية | نسبة الإنجاز | تاريخ الاستلام | الموعد أو المهلة | الجلسة القادمة | رقم القضية | تاريخ الإنجاز):\n'+S.works.map(row).join('\n')+aiBriefs();
 }
 function aiBriefs(){
@@ -2020,18 +2023,18 @@ function dhCal(){
 }
 function calGo(d){DH.day=null;DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el=$('#dhCal');if(el)el.innerHTML=dhCal()}
   function vHomeDesk(){
-  const all=S.works,act=all.filter(w=>!['done','rej','can'].includes(statusOf(w))),by=k=>act.filter(w=>statusOf(w)===k),late=by('late'),nw=by('new'),pr=by('prog');
+  const all=S.works,act=all.filter(w=>!['done','rej','can'].includes(statusOf(w))),by=k=>act.filter(w=>statusOf(w)===k),late=by('late'),nw=by('new').filter(w=>!isOffer(w)),pr=by('prog').filter(w=>!isOffer(w)),offs=act.filter(isOffer),work=act.filter(w=>!isOffer(w));
   const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);const pm=new Date(ms);pm.setMonth(pm.getMonth()-1);
   const doneM=all.filter(w=>statusOf(w)==='done'&&doneAt(w)>=ms.getTime()).length,doneP=all.filter(w=>{const d=doneAt(w);return statusOf(w)==='done'&&d>=pm.getTime()&&d<ms.getTime()}).length;
-  const avg=act.length?Math.round(act.reduce((a,w)=>a+pctOf(w),0)/act.length):0;
+  const avg=work.length?Math.round(work.reduce((a,w)=>a+pctOf(w),0)/work.length):0;
   const t=todayISO(),wk=addDays(t,7),dueW=act.filter(w=>{const k=keyDate(w);return k>=t&&k<=wk}).length;
   const kp=(l,v,sub,c,cls)=>`<div class="kp ${cls||''}"><small>${l}</small><b>${v}</b><span${c?` style="color:${c}"`:''}>${sub}</span></div>`;
   const ord={late:0,prog:1,new:2};
-  const rows=(DH.f==='all'?act:by(DH.f)).slice().sort((a,b)=>ord[statusOf(a)]-ord[statusOf(b)]||keyDate(a).localeCompare(keyDate(b)));
+  const rows=(DH.f==='all'?act:DH.f==='offer'?offs:by(DH.f).filter(w=>DH.f==='late'||!isOffer(w))).slice().sort((a,b)=>ord[statusOf(a)]-ord[statusOf(b)]||keyDate(a).localeCompare(keyDate(b)));
   if(!rows.some(w=>w.id===DH.sel))DH.sel=rows[0]?rows[0].id:null;
   const chip=(k,l,n)=>`<button class="chip ${DH.f===k?'on':''}" data-dhf="${k}">${l} ${n}</button>`;
-  const tr=w=>{const p=pctOf(w),st=statusOf(w),u=unreadOf(w.id).length;return`<tr data-open="${esc(w.id)}" data-dsel="${esc(w.id)}" class="${w.id===DH.sel?'sel':''}"><td><b>${esc(w.title)}${u?` <span class="cbadge">💬 ${u}</span>`:''}</b><small>${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):w.code?' · '+esc(w.code):''}</small></td><td>${esc(typeL(w.type))}</td><td>${esc(stageNow(w))}</td><td dir="ltr" style="text-align:right">${dm(keyDate(w))}</td><td style="white-space:nowrap">${bar(p,st,st==='late'?'':'gold')}<span style="font-weight:600;color:#8A6A1F">${p}%</span></td><td><span class="pill ${ST[st].c}">${st==='late'?esc(isFlow(w)?dlText(eff(w)):ST[st].l):ST[st].l}</span></td></tr>`};
-  const mr=w=>{const p=pctOf(w),st=statusOf(w),u=unreadOf(w.id).length;return`<div class="mr" data-open="${esc(w.id)}"><div class="row" style="align-items:flex-start;gap:8px"><b>${esc(w.title)}${u?` <span class="cbadge">💬 ${u}</span>`:''}</b><span class="pill ${ST[st].c}" style="flex:none">${st==='late'?esc(isFlow(w)?dlText(eff(w)):ST[st].l):ST[st].l}</span></div><small>${esc(w.client||'—')} · ${esc(typeL(w.type))}</small><div class="row" style="margin-top:8px;gap:10px"><span class="meta" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(stageNow(w))}${keyDate(w)!=='9'?' · <span dir="ltr">'+dm(keyDate(w))+'</span>':''}</span><span style="flex:none;white-space:nowrap">${bar(p,st,st==='late'?'':'gold')}<b style="font-size:12.5px;color:#8A6A1F">${p}%</b></span></div></div>`};
+  const tr=w=>{const p=pctOf(w),st=statusOf(w),u=unreadOf(w.id).length;return`<tr data-open="${esc(w.id)}" data-dsel="${esc(w.id)}" class="${w.id===DH.sel?'sel':''}"><td><b>${esc(w.title)}${u?` <span class="cbadge">💬 ${u}</span>`:''}</b><small>${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):w.code?' · '+esc(w.code):''}</small></td><td>${esc(typeL(w.type))}</td><td>${esc(stageNow(w))}</td><td dir="ltr" style="text-align:right">${dm(keyDate(w))}</td><td style="white-space:nowrap">${isOffer(w)?'<span class="meta">قبل الدفع</span>':bar(p,st,st==='late'?'':'gold')+'<span style="font-weight:600;color:#8A6A1F">'+p+'%</span>'}</td><td>${pill(w,st,st==='late'?esc(isFlow(w)?dlText(eff(w)):ST[st].l):'')}</td></tr>`};
+  const mr=w=>{const p=pctOf(w),st=statusOf(w),u=unreadOf(w.id).length;return`<div class="mr" data-open="${esc(w.id)}"><div class="row" style="align-items:flex-start;gap:8px"><b>${esc(w.title)}${u?` <span class="cbadge">💬 ${u}</span>`:''}</b>${pill(w,st,st==='late'?esc(isFlow(w)?dlText(eff(w)):ST[st].l):'',' style="flex:none"')}</div><small>${esc(w.client||'—')} · ${esc(typeL(w.type))}</small><div class="row" style="margin-top:8px;gap:10px"><span class="meta" style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(stageNow(w))}${keyDate(w)!=='9'?' · <span dir="ltr">'+dm(keyDate(w))+'</span>':''}</span>${isOffer(w)?'':'<span style="flex:none;white-space:nowrap">'+bar(p,st,st==='late'?'':'gold')+'<b style="font-size:12.5px;color:#8A6A1F">'+p+'%</b></span>'}</div></div>`};
   const ar=alertRows(),al=x=>`<div class="al" data-open="${esc(x.w.id)}"><b>${esc(x.l)}</b><span>${esc(x.w.title)}</span></div>`;
   const ev=[];all.forEach(w=>{if(!w.cancelled_at&&w.hearing&&w.hearing>=t)ev.push({d:w.hearing,l:'جلسة',w})});act.forEach(w=>{const k=keyDate(w);if(k!=='9'&&k>=t)ev.push({d:k,l:isFlow(w)?(FL[eff(w).stage]||'موعد'):'موعد التسليم',w})});ev.sort((a,b)=>a.d.localeCompare(b.d));
   const tc={};act.forEach(w=>{tc[w.type]=(tc[w.type]||0)+1});const tk=Object.keys(tc).sort((a,b)=>tc[b]-tc[a]),cols=['#0B2545','#C9A24A','#5B7DB1','#D9D2C5','#147D45'];let off=25;
@@ -2046,14 +2049,15 @@ function calGo(d){DH.day=null;DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el
   let s3='';if(nh&&!(nxv&&nxv.w.id===nh.id&&nxv.d===nh.hearing)){const[,m3,d3]=nh.hearing.split('-').map(Number),n=dayDiff(t,nh.hearing);s3=' أقرب جلسة '+(n===1?'بكرة':'بعد '+nD(n))+' ('+d3+' '+MONTHS[m3-1]+'): '+qt(nh.title)+'.'}
   const dsum=act.length?s1+'.'+s2+s3:'ما فيه أعمال قائمة الحين.';
   const wj=all.filter(w=>statusOf(w)==='done'&&!w.cancelled_at&&w.hearing&&w.hearing>=t).length;
-  const dloc=act.length?dsum+' نشتغل الحين على '+(act.length===1?'عمل واحد':act.length===2?'عملين':act.length<=10?act.length+' أعمال':act.length+' عمل')+'.':dsum;
-  const bsig=[t,act.length,nh?nh.id+nh.hearing:'',tdv.map(x=>x.w.id+x.l).join(','),nxv?nxv.d+nxv.w.id:'',wj].join('|'),btx=briefGet(bsig);
-  if(!btx&&act.length)setTimeout(()=>briefAsk(bsig,briefCtx(act,all,t)),0);
+  const nW=n=>n===1?'عمل واحد':n===2?'عملين':n<=10?n+' أعمال':n+' عمل',nO=n=>n===1?'عرض سعر واحد معلق':n===2?'عرضين سعر معلقين':n<=10?n+' عروض أسعار معلقة':n+' عرض سعر معلق';
+  const dloc=(act.length?dsum+(work.length?' نشتغل الحين على '+nW(work.length)+'.':' ما فيه أعمال نشتغل عليها الحين.'):dsum)+(offs.length?' وعندك '+nO(offs.length)+'.':'');
+  const bsig=[t,work.length,offs.length,nh?nh.id+nh.hearing:'',tdv.map(x=>x.w.id+x.l).join(','),nxv?nxv.d+nxv.w.id:'',wj].join('|'),btx=briefGet(bsig);
+  if(!btx&&act.length)setTimeout(()=>briefAsk(bsig,briefCtx(work,all,t,offs)),0);
   const mtop=`<button class="aisum" data-act="ai" aria-label="ملخص اليوم، اضغط لفتح ABN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span class="ait">${esc(btx||dloc)}</span></button><button class="qkm" data-act="qk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>ابحث باسم العمل أو رقم القضية</span></button>`;
   if(Date.now()-DH.at>15000){DH.at=Date.now();setTimeout(loadDeskAct,0);setTimeout(loadDeskRem,0)}
-  return`<div class="dh">${mtop}<div class="kps">${kp('متوسط الإنجاز',avg+'%','للأعمال القائمة')+kp('أعمال قائمة',act.length,dueW?dueW+' موعدها هذا الأسبوع':'ما فيه مواعيد هذا الأسبوع',dueW?'#B45309':'')+`<div class="kp hi"><small>أُنجزت هذا الشهر</small><b>${doneM}</b><span>الشهر الماضي: ${doneP}</span><button class="mchipm" data-act="achlist" aria-label="الإنجاز الشهري للأشهر الماضية">${MONTHS[new Date().getMonth()]} <i aria-hidden="true">▾</i></button></div>`+kp('متأخرة عن موعدها',late.length,late.length?'تحتاج متابعة':'ما فيه تأخير',late.length?'var(--red)':'var(--green)')+kp('لم تبدأ',nw.length,'قيد التنفيذ: '+pr.length)}</div>
+  return`<div class="dh">${mtop}<div class="kps">${kp('متوسط الإنجاز',avg+'%','للأعمال القائمة')+kp('أعمال قائمة',work.length,dueW?dueW+' موعدها هذا الأسبوع':'ما فيه مواعيد هذا الأسبوع',dueW?'#B45309':'')+`<div class="kp hi"><small>أُنجزت هذا الشهر</small><b>${doneM}</b><span>الشهر الماضي: ${doneP}</span><button class="mchipm" data-act="achlist" aria-label="الإنجاز الشهري للأشهر الماضية">${MONTHS[new Date().getMonth()]} <i aria-hidden="true">▾</i></button></div>`+kp('متأخرة عن موعدها',late.length,late.length?'تحتاج متابعة':'ما فيه تأخير',late.length?'var(--red)':'var(--green)')+kp('عروض أسعار معلقة',offs.length,offs.length?'بانتظار العميل':'ما فيه عروض معلقة')}</div>
   <div>${isDesk()?'':alc+evc}<div class="dhp"><div class="row"><h2>الأعمال</h2><button class="lnk" data-tab="works">عرض الكل</button></div>
-  <div class="chips" style="margin:12px 0 0">${chip('all','الكل',act.length)+chip('prog','قيد التنفيذ',pr.length)+chip('late','متأخرة',late.length)+chip('new','لم تبدأ',nw.length)}</div>
+  <div class="chips" style="margin:12px 0 0">${chip('all','الكل',act.length)+chip('offer','عروض أسعار',offs.length)+chip('prog','قيد التنفيذ',pr.length)+chip('late','متأخرة',late.length)+chip('new','لم تبدأ',nw.length)}</div>
   ${rows.length?!isDesk()?`<div class="mrs">${rows.map(mr).join('')}</div>`:`<table class="dht"><thead><tr><th>العمل والعميل</th><th>النوع</th><th>المرحلة الحالية</th><th>الموعد</th><th>الإنجاز</th><th>الحالة</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty" style="padding:28px 0">${all.length?'ما فيه أعمال بهذا الفلتر.':'ما فيه أعمال بعد. اضغط «عمل جديد» لإضافة أول عمل.'}</div>`}
   <div id="dhSteps">${dhSteps()}</div></div><div class="dhp" id="dhCal">${dhCal()}</div></div>
   <div>${isDesk()?alc:''}${bkNote()}${gAlert()}${chatAlerts()}
