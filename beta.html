@@ -507,6 +507,66 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .sheet{inset:0 aut
 body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .panel{max-width:none;max-height:none;height:100vh;border-radius:0;animation:none;border-right:1px solid var(--line);box-shadow:6px 0 24px rgba(11,37,69,.07);padding-top:18px}
 body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none}
 }
+
+/* ===== theme-light v1 ===== */
+:root{--navy:#17365F;--blue:#1C4A80;--blue2:#2C6CB0;--gold:#CFA94F;--gold2:#EAD7A3;--bg:#FAF8F4;--ink:#1B2A44;--mute:#75819A;--line:#E9E4DA;--red:#B42318;--green:#1E8A4F;--amber:#B45309}
+html{background:#FAF8F4}
+body{background:radial-gradient(820px 380px at 88% -6%,#FBF0D6 0%,rgba(251,240,214,0) 62%),radial-gradient(640px 360px at 4% -2%,#E6EEF9 0%,rgba(230,238,249,0) 58%),#FAF8F4;background-repeat:no-repeat}
+.card,.wcard,.kp,.dhp,.achn>div,.sgrp,.note,.info div,.seg,.qkbox{border:1px solid #EFEAE0;box-shadow:0 1px 2px rgba(23,54,95,.04),0 10px 28px rgba(23,54,95,.05)}
+.card,.kp,.dhp{border-radius:18px}
+.wcard{border-radius:16px}
+.kp{background:linear-gradient(180deg,#fff 0%,#FDFBF7 100%)}
+.kp b{font-weight:600;letter-spacing:-.5px}
+.kp.hi{background:linear-gradient(135deg,#FFFDF8 0%,#FBF1D9 55%,#EAF1FA 100%);border-color:#EFE2BF}
+.kp.hi small,.kp.hi span{color:#6E5A2A}
+.kp.hi b{color:#8A6A1F}
+.mchipm,.mchip{border-color:#D9C487;color:#6E5A2A;background:rgba(255,255,255,.75)}
+.aisum{background:linear-gradient(135deg,#FFFEFB 0%,#FBF5E6 100%);border:1px solid #EFE3C4;border-top:2px solid var(--gold);box-shadow:0 6px 18px rgba(207,169,79,.10)}
+.qkm{background:#fff;border-color:#EFEAE0;box-shadow:0 1px 2px rgba(23,54,95,.04)}
+.chip{background:#FFFDF9;border-color:#E9E4DA;color:#4A5670}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.pill{font-weight:600}
+.cal{background:#F6EFD9;color:var(--navy);border:1px solid #EAD9A8}
+.cal small{color:#8A6A1F}
+.bar{background:#EFEBE2}
+.primary,.abtn,.sbtn,.seg button.on,#toast{background:linear-gradient(135deg,#1E4A80,#17365F)}
+.abtn.alt,.abtn.no,.btn2{background:#fff}
+.abtn.no{background:#FDECEA}
+.fab{background:linear-gradient(135deg,#E3C36E,#C9A24A);box-shadow:0 8px 22px rgba(201,162,74,.35)}
+.tabs{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid #EFEAE0}
+.tabs button{color:#8A95AA}
+.tabs button.on{color:var(--navy)}
+.tabs .badge[style]{background:var(--red)!important}
+.fab{border-color:#fff}
+.sheet,#fv,#qk{background:rgba(23,54,95,.32)}
+.panel,.fvp{background:#FAF8F4}
+.grab{background:#D8D2C6}
+.msg.me{background:#E4EDF9;color:var(--ink)}
+.msg.me b,.msg.me .men{color:var(--blue2)}
+.msg.me small,.msg.me .rd{color:var(--mute)}
+.msg.me .rd.on{color:var(--green)}
+.aim.u{background:#E4EDF9;color:var(--ink)}
+.acct .av{background:linear-gradient(135deg,#E3C36E,#C9A24A);color:var(--navy)}
+.srow>i{background:#F6F2EA}
+.ce.h{background:#DCE8F7;color:var(--navy)}
+.cc.pick{background:var(--gold);border-color:var(--gold)}
+.cc.pick>b{color:var(--navy)}
+.cc.pick .cds .h{background:var(--navy)}
+.track li.cur i{background:var(--gold);border-color:var(--gold)}
+#login{background:linear-gradient(160deg,#1E4E86 0%,#12304F 100%)}
+.lcard{background:#FAF8F4}
+.hello h1{color:var(--navy)}
+@media(min-width:1000px){
+ .tabs{background:rgba(255,255,255,.9);border-left:1px solid #EFEAE0}
+ .tabs::before{color:var(--navy)}
+ .tabs::after{color:var(--mute)}
+ .tabs button{color:#55617A}
+ .tabs button:hover{background:#F6F2EA}
+ .tabs button.on{background:rgba(207,169,79,.16);color:var(--navy)}
+ .tabs .me span{color:var(--navy)}
+ .tabs .me small{color:var(--mute)}
+ .tabs .badge[style]{background:var(--red)!important}
+}
 </style>
 </head>
 <body>
@@ -535,7 +595,7 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 <div id="toast"></div>
 
 <script>
-const APP_V='2026.12.15.1';
+const APP_V='2026.12.15.2b';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
