@@ -509,6 +509,51 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 }
 
 /* ===== theme-light v1 ===== */
+
+/* shapes v1 */
+.kp{position:relative;overflow:hidden}
+.ki{position:absolute;top:12px;inset-inline-end:12px;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#F3EEE2;color:#8A6A1F}
+.ki svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kp.avg .ki{background:#E8EFF9;color:#2C6CB0}.kp.late .ki{background:#FDECEA;color:#B42318}.kp.act .ki{background:#E6F4EC;color:#1E8A4F}
+.vals{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.vi{background:#fff;border:1px solid #EFEAE0;border-radius:16px;padding:12px 14px;border-inline-start:4px solid var(--gold);box-shadow:0 1px 2px rgba(23,54,95,.04)}
+.vi.w{border-inline-start-color:#2C6CB0}.vi.d{border-inline-start-color:#1E8A4F}
+.vi small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vi b{display:block;font-size:20px;font-weight:600;color:var(--navy);line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vi b em{font-style:normal;font-size:11px;color:var(--mute);margin-inline-start:4px;font-weight:500}
+.vi span{display:block;font-size:11px;color:var(--mute)}
+@media(min-width:1000px){.vi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}.vi small{font-size:13px;color:var(--ink);font-weight:600}.vi b{font-size:22px}.vi span{text-align:left}}
+@media(max-width:999px){.vals{gap:8px}.vi{padding:10px 10px;border-radius:14px}.vi b{font-size:16px}.vi small{font-size:11px}.vi span{font-size:10px}}
+.vseg{display:inline-flex;background:#F3EFE6;border-radius:999px;padding:3px}
+.vseg button{padding:5px 12px;border-radius:999px;font-size:12.5px;color:var(--mute)}
+.vseg button.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 1px 3px rgba(23,54,95,.12)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px;align-items:start}
+.bcol{background:#F7F4EE;border-radius:14px;padding:8px;min-height:120px}
+.bch{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px}
+.bch b{font-size:12px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bc .row{flex-wrap:wrap;gap:4px;align-items:center}
+.bc .pill{font-size:10px;padding:2px 7px}
+.bch em{font-style:normal;font-size:11.5px;background:#fff;border:1px solid #E9E4DA;border-radius:999px;padding:1px 8px;color:var(--mute)}
+.bc{background:#fff;border:1px solid #EFEAE0;border-radius:11px;padding:9px 10px;margin-bottom:8px;cursor:pointer;border-inline-start:3px solid #D9D2C5}
+.bc:hover{box-shadow:0 4px 12px rgba(23,54,95,.08)}
+.bc.k-late{border-inline-start-color:var(--red)}.bc.k-offer{border-inline-start-color:var(--gold)}.bc.k-prog{border-inline-start-color:#2C6CB0}
+.bc b{display:block;font-size:12.5px;line-height:1.45;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.bc small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bce{text-align:center;color:#B9B2A4;padding:14px 0}
+.sstrip{display:flex;gap:8px;overflow-x:auto;margin:12px -14px 0;padding:2px 14px 6px;scrollbar-width:none}
+.sstrip::-webkit-scrollbar{display:none}
+.stile{flex:none;min-width:84px;background:#fff;border:1px solid #EFEAE0;border-radius:14px;padding:8px 10px;text-align:right}
+.stile b{display:block;font-size:20px;font-weight:600;color:var(--navy);line-height:1.2}
+.stile span{display:block;font-size:11px;color:var(--mute);white-space:nowrap}
+.stile.on{background:var(--navy);border-color:var(--navy)}.stile.on b,.stile.on span{color:#fff}
+.wcard{border-inline-start:4px solid #E3DCCB}
+.wcard.k-late{border-inline-start-color:var(--red)}.wcard.k-offer{border-inline-start-color:var(--gold)}.wcard.k-prog{border-inline-start-color:#2C6CB0}.wcard.k-done{border-inline-start-color:#1E8A4F}
+.hear{position:relative}
+.hear::before{content:'';position:absolute;inset-inline-start:23px;top:calc(50% + 22px);bottom:-14px;width:2px;background:#EAE4D6;border-radius:2px}
+.hear:last-child::before{display:none}
+@media(max-width:999px){.tabs button.on::after{content:'';width:16px;height:3px;border-radius:3px;background:var(--gold);margin-top:1px}}
+.panel{border-radius:26px 26px 0 0}
+
 :root{--navy:#17365F;--blue:#1C4A80;--blue2:#2C6CB0;--gold:#CFA94F;--gold2:#EAD7A3;--bg:#FAF8F4;--ink:#1B2A44;--mute:#75819A;--line:#E9E4DA;--red:#B42318;--green:#1E8A4F;--amber:#B45309}
 html{background:#FAF8F4}
 body{background:radial-gradient(820px 380px at 88% -6%,#FBF0D6 0%,rgba(251,240,214,0) 62%),radial-gradient(640px 360px at 4% -2%,#E6EEF9 0%,rgba(230,238,249,0) 58%),#FAF8F4;background-repeat:no-repeat}
@@ -595,7 +640,7 @@ body{background:radial-gradient(820px 380px at 88% -6%,#FBF0D6 0%,rgba(251,240,2
 <div id="toast"></div>
 
 <script>
-const APP_V='2026.12.15.2b';
+const APP_V='2026.12.15.3b';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -1284,7 +1329,7 @@ function wcard(w){
   if(w.cancelled_at)foot=`<span><b>ملغي</b></span><span>${esc(w.cancel_reason||'')}</span>`;
   else if(isFlow(w)){const e=eff(w);foot=`<span><b>${esc(FL[e.stage])}</b></span><span>${e.stage==='done'?(apv(w)?'معتمدة من الشيخ ✓':'بانتظار اعتماد الشيخ'):esc(dlText(e))}</span>`}
   else{const st=w.steps||[];foot=`<span><b>${p}%</b> · ${st.filter(x=>x.done).length}/${st.length} مراحل</span><span>${w.due?'التسليم '+fmtD(w.due):'بدون موعد'}</span>`}
-  return`<div class="wcard" data-open="${esc(w.id)}"><div class="row"><span class="pill type">${esc(typeL(w.type))}</span>${pill(w,s)}</div><h3>${esc(w.title)}${unreadOf(w.id).length?` <span class="cbadge">💬 ${unreadOf(w.id).length}</span>`:''}</h3><div class="meta">${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):''}</div>${isOffer(w)?'':bar(p,s)}<div class="row meta">${foot}</div></div>`;
+  return`<div class="wcard k-${isOffer(w)?'offer':s}" data-open="${esc(w.id)}"><div class="row"><span class="pill type">${esc(typeL(w.type))}</span>${pill(w,s)}</div><h3>${esc(w.title)}${unreadOf(w.id).length?` <span class="cbadge">💬 ${unreadOf(w.id).length}</span>`:''}</h3><div class="meta">${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):''}</div>${isOffer(w)?'':bar(p,s)}<div class="row meta">${foot}</div></div>`;
 }
 /* ---------- بطاقة دراسة الطلب ومهمة الخبير ---------- */
 const BSZ={s:'صغير',m:'متوسط',b:'كبير'};
@@ -1776,6 +1821,11 @@ const docsOn=id=>{const w=S.works.find(x=>x.id===id);return!!w&&w.type==='fs'};
   /* ---------- لوحة الرئيسية على الكمبيوتر ---------- */
 const DQ=window.matchMedia?matchMedia('(min-width:1000px)'):{matches:false},isDesk=()=>DQ.matches,DH={f:'all',sel:null,act:null,at:0};
 const dm=d=>d&&d!=='9'?d.slice(8,10)+'/'+d.slice(5,7):'—';
+const prz=w=>{const p=w.brief&&w.brief.price;if(p==null||p==='')return 0;const n=+String(p).replace(/[^\d.]/g,'');return isFinite(n)?n:0};
+const sumPrz=a=>a.reduce((x,w)=>x+prz(w),0);
+const stKey=w=>w.cancelled_at?'can':isOffer(w)?'offer':isFlow(w)?eff(w).stage:'other';
+const STAGES=[['offer','عرض سعر'],['expert','تعيين الخبير'],['report','التقرير الأولي'],['objection','مهلة الاعتراض'],['revise','تعديل التقرير'],['other','أعمال أخرى']];
+DH.v='list';
 function stageNow(w){if(w.cancelled_at)return'ملغي';if(isFlow(w))return FL[eff(w).stage]||'—';const st=w.steps||[],n=st.find(x=>!x.done);return n?n.t:(st.length?'مكتمل':'—')}
 function stagesOf(w){
   if(isFlow(w)){const cur=eff(w).stage,i=FLOW.findIndex(x=>x[0]===cur);return FLOW.slice(0,-1).map((x,k)=>({t:x[1],done:cur==='done'||(i>=0&&k<i),cur:k===i&&cur!=='done'}))}
@@ -2088,9 +2138,10 @@ function calGo(d){DH.day=null;DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el
   const doneM=all.filter(w=>statusOf(w)==='done'&&doneAt(w)>=ms.getTime()).length,doneP=all.filter(w=>{const d=doneAt(w);return statusOf(w)==='done'&&d>=pm.getTime()&&d<ms.getTime()}).length;
   const avg=work.length?Math.round(work.reduce((a,w)=>a+pctOf(w),0)/work.length):0;
   const t=todayISO(),wk=addDays(t,7),dueW=act.filter(w=>{const k=keyDate(w);return k>=t&&k<=wk}).length;
-  const kp=(l,v,sub,c,cls)=>`<div class="kp ${cls||''}"><small>${l}</small><b>${v}</b><span${c?` style="color:${c}"`:''}>${sub}</span></div>`;
+  const KI={avg:'<svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M19 5 5 19"/></svg>',act:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',late:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',off:'<svg viewBox="0 0 24 24"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="9" cy="9" r="1.5"/></svg>'};
+  const kp=(l,v,sub,c,cls)=>`<div class="kp ${cls||''}">${KI[cls]?`<i class="ki">${KI[cls]}</i>`:''}<small>${l}</small><b>${v}</b><span${c?` style="color:${c}"`:''}>${sub}</span></div>`;
   const ord={late:0,prog:1,new:2};
-  const rows=(DH.f==='all'?act:DH.f==='offer'?offs:by(DH.f).filter(w=>DH.f==='late'||!isOffer(w))).slice().sort((a,b)=>ord[statusOf(a)]-ord[statusOf(b)]||keyDate(a).localeCompare(keyDate(b)));
+  const rows=(DH.f==='all'?act:DH.f==='offer'?offs:DH.f.startsWith('st:')?act.filter(w=>stKey(w)===DH.f.slice(3)):by(DH.f).filter(w=>DH.f==='late'||!isOffer(w))).slice().sort((a,b)=>ord[statusOf(a)]-ord[statusOf(b)]||keyDate(a).localeCompare(keyDate(b)));
   if(!rows.some(w=>w.id===DH.sel))DH.sel=rows[0]?rows[0].id:null;
   const chip=(k,l,n)=>`<button class="chip ${DH.f===k?'on':''}" data-dhf="${k}">${l} ${n}</button>`;
   const tr=w=>{const p=pctOf(w),st=statusOf(w),u=unreadOf(w.id).length;return`<tr data-open="${esc(w.id)}" data-dsel="${esc(w.id)}" class="${w.id===DH.sel?'sel':''}"><td><b>${esc(w.title)}${u?` <span class="cbadge">💬 ${u}</span>`:''}</b><small>${esc(w.client||'—')}${w.ref?' · '+esc(w.ref):w.code?' · '+esc(w.code):''}</small></td><td>${esc(typeL(w.type))}</td><td>${esc(stageNow(w))}</td><td dir="ltr" style="text-align:right">${dm(keyDate(w))}</td><td style="white-space:nowrap">${isOffer(w)?'<span class="meta">قبل الدفع</span>':bar(p,st,st==='late'?'':'gold')+'<span style="font-weight:600;color:#8A6A1F">'+p+'%</span>'}</td><td>${pill(w,st,st==='late'?esc(isFlow(w)?dlText(eff(w)):ST[st].l):'')}</td></tr>`};
@@ -2115,10 +2166,16 @@ function calGo(d){DH.day=null;DH.cal=d?ymAdd(DH.cal||ymNow(),d):ymNow();const el
   if(!btx&&act.length)setTimeout(()=>briefAsk(bsig,briefCtx(work,all,t,offs)),0);
   const mtop=`<button class="aisum" data-act="ai" aria-label="ملخص اليوم، اضغط لفتح ABN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg><span class="ait">${esc(btx||dloc)}</span></button><button class="qkm" data-act="qk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>ابحث باسم العمل أو رقم القضية</span></button>`;
   if(Date.now()-DH.at>15000){DH.at=Date.now();setTimeout(loadDeskAct,0);setTimeout(loadDeskRem,0)}
-  return`<div class="dh">${mtop}<div class="kps">${kp('متوسط الإنجاز',avg+'%','للأعمال القائمة')+kp('أعمال قائمة',work.length,dueW?dueW+' موعدها هذا الأسبوع':'ما فيه مواعيد هذا الأسبوع',dueW?'#B45309':'')+`<div class="kp hi"><small>أُنجزت هذا الشهر</small><b>${doneM}</b><span>الشهر الماضي: ${doneP}</span><button class="mchipm" data-act="achlist" aria-label="الإنجاز الشهري للأشهر الماضية">${MONTHS[new Date().getMonth()]} <i aria-hidden="true">▾</i></button></div>`+kp('متأخرة عن موعدها',late.length,late.length?'تحتاج متابعة':'ما فيه تأخير',late.length?'var(--red)':'var(--green)')+kp('عروض أسعار معلقة',offs.length,offs.length?'بانتظار العميل':'ما فيه عروض معلقة')}</div>
-  <div>${isDesk()?'':alc+evc}<div class="dhp"><div class="row"><h2>الأعمال</h2><button class="lnk" data-tab="works">عرض الكل</button></div>
+  const doneML=all.filter(w=>statusOf(w)==='done'&&doneAt(w)>=ms.getTime()),vO=sumPrz(offs),vW=sumPrz(work),vD=sumPrz(doneML),nP=a=>a.filter(w=>prz(w)>0).length;
+  const vi=(l,v,a,cls)=>`<div class="vi ${cls||''}"><small>${l}</small><b>${nf(v)}<em>ريال</em></b><span>${nP(a)} من ${a.length} مسعّرة</span></div>`;
+  const vals=`<div class="vals">${vi('عروض معلقة',vO,offs,'o')+vi('أعمال شغّالة',vW,work,'w')+vi('أُنجز هذا الشهر',vD,doneML,'d')}</div>`;
+  const bcard=w=>{const st=statusOf(w),k=keyDate(w);return`<div class="bc k-${isOffer(w)?'offer':st}" data-open="${esc(w.id)}" data-dsel="${esc(w.id)}"><b>${esc(w.title)}</b><small>${esc(w.client||'—')}</small><div class="row" style="margin-top:6px"><span class="meta">${k!=='9'?dm(k):'—'}</span>${st==='late'?'<span class="pill st-late">متأخر</span>':isOffer(w)?'<span class="pill st-offer">'+esc(FL[eff(w).stage]||'عرض')+'</span>':''}</div></div>`};
+  const BL={report:'التقرير الأولي',objection:'الاعتراض',revise:'التعديل',other:'أخرى'};const board=`<div class="board">${STAGES.map(([k,l0])=>{const l=BL[k]||l0;const ws=act.filter(w=>stKey(w)===k).sort((a,b)=>keyDate(a).localeCompare(keyDate(b)));return`<div class="bcol"><div class="bch"><b>${l}</b><em>${ws.length}</em></div>${ws.length?ws.map(bcard).join(''):'<div class="bce">—</div>'}</div>`}).join('')}</div>`;
+  const strip=`<div class="sstrip">${STAGES.map(([k,l])=>{const n=act.filter(w=>stKey(w)===k).length;return`<button class="stile ${DH.f==='st:'+k?'on':''}" data-dhf="${DH.f==='st:'+k?'all':'st:'+k}"><b>${n}</b><span>${l}</span></button>`}).join('')}</div>`;
+  return`<div class="dh">${mtop}<div class="kps">${kp('متوسط الإنجاز',avg+'%','للأعمال القائمة','','avg')+kp('أعمال قائمة',work.length,dueW?dueW+' موعدها هذا الأسبوع':'ما فيه مواعيد هذا الأسبوع',dueW?'#B45309':'','act')+`<div class="kp hi"><small>أُنجزت هذا الشهر</small><b>${doneM}</b><span>الشهر الماضي: ${doneP}</span><button class="mchipm" data-act="achlist" aria-label="الإنجاز الشهري للأشهر الماضية">${MONTHS[new Date().getMonth()]} <i aria-hidden="true">▾</i></button></div>`+kp('متأخرة عن موعدها',late.length,late.length?'تحتاج متابعة':'ما فيه تأخير',late.length?'var(--red)':'var(--green)','late')+kp('عروض أسعار معلقة',offs.length,offs.length?'بانتظار العميل':'ما فيه عروض معلقة','','off')}</div>${vals}
+  <div>${isDesk()?'':alc+evc}<div class="dhp"><div class="row"><h2>الأعمال</h2><span class="row" style="gap:10px">${isDesk()?`<span class="vseg"><button class="${DH.v==='list'?'on':''}" data-dhv="list">قائمة</button><button class="${DH.v==='board'?'on':''}" data-dhv="board">لوحة</button></span>`:''}<button class="lnk" data-tab="works">عرض الكل</button></span></div>${isDesk()?'':strip}
   <div class="chips" style="margin:12px 0 0">${chip('all','الكل',act.length)+chip('offer','عروض أسعار',offs.length)+chip('prog','قيد التنفيذ',pr.length)+chip('late','متأخرة',late.length)+chip('new','لم تبدأ',nw.length)}</div>
-  ${rows.length?!isDesk()?`<div class="mrs">${rows.map(mr).join('')}</div>`:`<table class="dht"><thead><tr><th>العمل والعميل</th><th>النوع</th><th>المرحلة الحالية</th><th>الموعد</th><th>الإنجاز</th><th>الحالة</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty" style="padding:28px 0">${all.length?'ما فيه أعمال بهذا الفلتر.':'ما فيه أعمال بعد. اضغط «عمل جديد» لإضافة أول عمل.'}</div>`}
+  ${isDesk()&&DH.v==='board'?board:rows.length?!isDesk()?`<div class="mrs">${rows.map(mr).join('')}</div>`:`<table class="dht"><thead><tr><th>العمل والعميل</th><th>النوع</th><th>المرحلة الحالية</th><th>الموعد</th><th>الإنجاز</th><th>الحالة</th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table>`:`<div class="empty" style="padding:28px 0">${all.length?'ما فيه أعمال بهذا الفلتر.':'ما فيه أعمال بعد. اضغط «عمل جديد» لإضافة أول عمل.'}</div>`}
   <div id="dhSteps">${dhSteps()}</div></div><div class="dhp" id="dhCal">${dhCal()}</div></div>
   <div>${isDesk()?alc:''}${bkNote()}${gAlert()}${chatAlerts()}
   ${isDesk()?evc:''}
@@ -2321,7 +2378,7 @@ let armT=null,factT=0;
 const PREVK={offer:'received',accept:'offer',pay:'accepted',expert:'paid',report:'expert',objection:'report'};
 function arm(btn,label,orig,fn){if(btn.classList.contains('arm')){fn();return}btn.classList.add('arm');btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=orig},3000)}
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-sx],[data-scopy],[data-sdel],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-calday],[data-ach],[data-aiq]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-sx],[data-scopy],[data-sdel],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-dhv],[data-calday],[data-ach],[data-aiq]');if(!t)return;
   const d=t.dataset;
   if(d.fopen){fOpen(d.fopen,d.fk==='expense'?'expense':'work',d.fname);return}
   if(d.fdel){arm(t,'تأكيد','حذف',()=>fDel(d.fdel,d.fk==='expense'?'expense':'work'));return}
@@ -2333,6 +2390,7 @@ document.addEventListener('click',async e=>{
   if(d.docok){docOk(d.docok);return}
   if(d.docdel){arm(t,'تأكيد','×',()=>docDel(d.docdel));return}
     if(d.dhf){DH.f=d.dhf;renderView();return}
+  if(d.dhv){DH.v=d.dhv;renderView();return}
   if(d.ach){openAch(d.ach);return}
   if(d.aiq){aiSend(d.aiq);return}
   if(d.sx){const o=S.sheet.sopen||(S.sheet.sopen=new Set());o.has(d.sx)?o.delete(d.sx):o.add(d.sx);drawSess();return}
