@@ -14,7 +14,6 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <style>
 :root{--navy:#0B2545;--blue:#13406F;--blue2:#1F5E9E;--gold:#C9A24A;--gold2:#E8D29B;--bg:#F3F5F9;--ink:#14213D;--mute:#6B7891;--line:#E3E8F0;--red:#B42318;--green:#147D45;--amber:#B45309;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -24,6 +23,28 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 #app{max-width:520px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(90px + var(--sb))}
 .hidden{display:none!important}
+#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(900px 600px at 50% 110%,#15345E 0%,#0B2545 60%);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .5s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .spN{position:absolute;top:40px;left:-40px;font:800 360px/1 Georgia,serif;color:rgba(201,162,74,.07);pointer-events:none;animation:spDrift 6s ease-in-out infinite alternate}
+.spc{position:relative;text-align:center}
+.splogo{position:relative;width:76px;height:76px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(135deg,#E3C36E,#C9A24A);color:#0B2545;font:800 42px/76px Georgia,serif;box-shadow:0 14px 34px rgba(201,162,74,.35);animation:spLogo .9s cubic-bezier(.2,.9,.2,1.2) both}
+.splogo .ring{position:absolute;inset:-6px;border-radius:28px;border:2px solid rgba(227,195,110,.7);animation:spRing 1.6s ease-out .5s infinite}
+.spb{color:#fff;font-size:22px;font-weight:700;direction:ltr;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.spb .w1 b{display:inline-block;letter-spacing:2px;opacity:0;animation:spUp .5s cubic-bezier(.2,.8,.2,1) both}
+.spb .w1 b:nth-child(1){animation-delay:.55s}.spb .w1 b:nth-child(2){animation-delay:.68s}.spb .w1 b:nth-child(3){animation-delay:.81s}
+.spb .bar{display:inline-block;width:1.5px;height:24px;background:#C9A24A;transform:scaleY(0);animation:spGrow .4s ease-out 1s both}
+.spb .w2{display:inline-block;font-weight:600;opacity:0;animation:spSlide .6s cubic-bezier(.2,.8,.2,1) 1.15s both}
+.sps{color:#C9A24A;font-size:14px;margin-top:8px;opacity:0;animation:spUp .6s ease-out 1.5s both}
+.spl{width:120px;height:3px;margin:22px auto 0;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;opacity:0;animation:spUp .5s ease-out 1.8s both}
+.spl i{display:block;height:100%;width:40%;border-radius:3px;background:var(--gold);animation:spBar 1.1s ease-in-out infinite}
+@keyframes spLogo{0%{opacity:0;transform:scale(.4) rotate(-12deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes spRing{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes spSlide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes spGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes spDrift{from{transform:translateY(0)}to{transform:translateY(-30px)}}
+@keyframes spBar{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important;opacity:1!important;transform:none!important}}
 /* login */
 #login{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;justify-content:center;padding:26px;padding-top:calc(26px + var(--st));overflow:hidden;z-index:60}
 #login .bigN{position:absolute;top:40px;left:-40px;font:800 360px/1 Georgia,serif;color:rgba(201,162,74,.07);pointer-events:none}
@@ -510,6 +531,7 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spN">N</div><div class="spc"><div class="splogo"><i class="ring"></i>N</div><div class="spb"><span class="w1"><b>A</b><b>B</b><b>N</b></span><span class="bar"></span><span class="w2">All Business Needs</span></div><div class="sps">شريكك نحو نمو مستدام</div><div class="spl"><i></i></div></div></div>
 <div id="login" class="hidden">
   <div class="bigN">N</div>
   <div class="lbox">
@@ -534,8 +556,9 @@ body[data-pg=works]:is([data-sheet=detail],[data-sheet=docs]) .grab{display:none
 <div class="sheet hidden" id="sheet"><div class="panel" id="panel"></div></div>
 <div id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
-const APP_V='2026.12.15.1';
+const APP_V='2026.12.17.1';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -650,7 +673,9 @@ $('#lf').addEventListener('submit',async e=>{
   if(error)toast(!error.status||/fetch|network/i.test(error.message||'')?'تعذر الاتصال، تأكد من الإنترنت':'تأكد من الإيميل وكلمة المرور');
 });
 sb.auth.onAuthStateChange((_e,session)=>{const was=!!S.session;S.session=session;if(!!session!==was||!S.booted){S.booted=true;session?startApp():showLogin()}});
-function showLogin(){AI.msgs=[];AI.busy=false;BR.tried='';try{localStorage.removeItem('abn_brief')}catch(e){}dropCache();S.stale=false;S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
+function splashOff(){const e=document.getElementById('splash');if(!e||e.dataset.off)return;const left=2300-performance.now();if(left>0){setTimeout(splashOff,left);return}e.dataset.off='1';e.classList.add('out');setTimeout(()=>e.remove(),600)}
+setTimeout(splashOff,10000);
+function showLogin(){splashOff();AI.msgs=[];AI.busy=false;BR.tried='';try{localStorage.removeItem('abn_brief')}catch(e){}dropCache();S.stale=false;S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
 
 /* ---------- البيانات ---------- */
 let channel=null,loadTimer=null,loadBusy=false,loadAgain=false,loadAt=0,verAt=0;
@@ -689,7 +714,7 @@ async function load(){
 }
 const loadSoon=()=>{clearTimeout(loadTimer);loadTimer=setTimeout(load,300)};
 function startApp(){
-  $('#login').classList.add('hidden');['#app','#tabs'].forEach(s=>$(s).classList.remove('hidden'));
+  splashOff();$('#login').classList.add('hidden');['#app','#tabs'].forEach(s=>$(s).classList.remove('hidden'));
   S.loaded=false;S.stale=false;
   const c=readCache();
   if(c){S.works=c.works;S.trash=c.trash||[];S.anns=c.anns||[];S.profiles=c.profiles;S.msgs=c.msgs||[];S.tpl=c.tpl||{};S.tasks=c.tasks||[];syncTypes(true);S.me=S.profiles.find(x=>x.id===myId())||null;S.loaded=true;S.stale=true}
