@@ -627,6 +627,13 @@ body,html{background:#FAF8F3}
 .mab{display:flex;gap:8px;padding:10px 0 4px;align-items:flex-end}.mab textarea{flex:1;min-width:0;min-height:48px;border:1px solid #DDD6C7;border-radius:14px;padding:11px 14px;background:#fff;resize:none;font-size:16px}.mab button{flex:none;width:48px;height:48px;border-radius:14px;background:var(--navy);display:grid;place-items:center}.mab button:disabled{opacity:.5}.mab svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
 .mcase .steps li{min-height:48px}
 }
+
+/* ===== المساعد: القضية والإجراءات ===== */
+.aict{display:flex;align-items:center;gap:8px;background:#EAF0F8;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:13px;color:var(--navy)}.aict b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aiac{align-self:stretch;background:#fff;border:1px solid #D9B665;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.8;color:var(--ink)}.aiac>small{display:block;color:#7D5C12;font-weight:700;font-size:13px}.aiac>b{display:block;overflow-wrap:anywhere}.aiac ol{margin:6px 0 0;padding-inline-start:22px}.aiac .w{color:var(--red);font-size:13px}
+.aiac .bt{display:flex;gap:8px;margin-top:10px}.aiac .bt button{flex:1;min-height:44px;border-radius:12px;font-weight:700;background:#fff;border:1px solid #DDD6C7;color:var(--navy)}.aiac .bt button:first-child{background:#D9B665;border-color:#D9B665}.aiac .s{margin-top:6px;font-weight:700;font-size:13px;color:var(--mute)}.aiac .s.y{color:var(--green)}.aiac .s.e{color:var(--red)}
+.aicp{align-self:flex-end;font-size:12.5px;color:#7D5C12;font-weight:600;padding:6px 8px;margin-top:-4px;min-height:32px}
+.rqc ul{list-style:none;margin:6px 0 0;padding:0}.rqc li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.rqc li span{flex:1;min-width:0;line-height:1.7;overflow-wrap:anywhere}.rqc li.d span{color:var(--mute);text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -657,7 +664,7 @@ body,html{background:#FAF8F3}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
-const APP_V='2026.12.22.2b';
+const APP_V='2026.12.22.3b';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -774,7 +781,7 @@ $('#lf').addEventListener('submit',async e=>{
 sb.auth.onAuthStateChange((_e,session)=>{const was=!!S.session;S.session=session;if(!!session!==was||!S.booted){S.booted=true;session?startApp():showLogin()}});
 function splashOff(){const e=document.getElementById('splash');if(!e||e.dataset.off)return;const left=2300-performance.now();if(left>0){setTimeout(splashOff,left);return}e.dataset.off='1';e.classList.add('out');setTimeout(()=>e.remove(),600)}
 setTimeout(splashOff,10000);
-function showLogin(){splashOff();AI.msgs=[];AI.busy=false;BR.tried='';try{localStorage.removeItem('abn_brief')}catch(e){}dropCache();S.stale=false;S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
+function showLogin(){splashOff();try{AI.msgs=[];AI.case=null;for(const k in AIS)delete AIS[k]}catch(e){}AI.msgs=[];AI.busy=false;BR.tried='';try{localStorage.removeItem('abn_brief')}catch(e){}dropCache();S.stale=false;S.tasks=[];S.gchat=null;EX.rows=null;UPQ=[];if(UPC)UPC.stop=true;fvClose();$('#login').classList.remove('hidden');['#app','#tabs','#fab'].forEach(s=>$(s).classList.add('hidden'));closeSheet()}
 
 /* ---------- البيانات ---------- */
 let channel=null,loadTimer=null,loadBusy=false,loadAgain=false,loadAt=0,verAt=0;
@@ -1398,9 +1405,11 @@ async function briefSave(w){
   if(task)b.task=task;if(su)b.sum=su;if(pr!=null&&v.price!=='')b.price=Math.round(pr*100)/100;if(note)b.note=note;if(am!=null&&v.amount!=='')b.amount=Math.round(am*100)/100;
   if(pa)b.parties=Math.max(1,Math.round(pa));if(ye)b.years=Math.max(1,Math.round(ye));if(ex)b.exp=Math.min(60,Math.max(1,Math.round(ex)));
   if(BSZ[v.docs])b.docs=v.docs;BTOG.forEach(([k])=>{if(v[k])b[k]=true});
+  if(w.brief&&Array.isArray(w.brief.req)&&w.brief.req.length)b.req=w.brief.req;
   const empty=!Object.keys(b).length;
   if(empty&&!w.brief){S.sheet.bedit=false;refreshDetail();return}
   if(!empty){b.by=myId();b.at=new Date().toISOString()}
+  if(b.req&&JSON.stringify(b).length>5800){toast('النص طويل مع قائمة طلبات الشيخ. اختصره أو احذف بنود من القائمة');return}
   if(await updateWork(w.id,{brief:empty?null:b})){if(S.sheet&&S.sheet.kind==='detail'){S.sheet.bedit=false;refreshDetail()}toast(empty?'تم حذف البطاقة':'تم حفظ البطاقة')}
 }
 function briefCalc(w){
@@ -1572,7 +1581,7 @@ function flowBody(w){
   return`<div class="row" style="justify-content:flex-start;flex-wrap:wrap"><span class="pill type">${esc(typeL(w.type))}</span>${pill(w,s)}${e.stage==='done'?(apv(w)?'<span class="pill st-done">معتمد من الشيخ ✓</span>':'<span class="pill st-new">بانتظار اعتماد الشيخ</span>'):''}</div>
   <h2 style="font-size:19px;margin:10px 0 2px;line-height:1.5">${esc(w.title)}</h2><div class="meta">${esc(w.client||'—')}</div>
   <div class="info"><div><small>رقم القضية</small><b>${esc(w.ref||'—')}</b></div><div><small>الرقم المرجعي</small><b dir="ltr">${esc(w.code||'—')}</b></div><div><small>${w.hearing&&w.hearing<todayISO()?'آخر جلسة (فاتت)':'الجلسة القادمة'}</small><b>${fmtD(w.hearing)}</b></div><div><small>تاريخ الاستلام</small><b>${fmtD(w.received)}</b></div></div>
-  <div id="dBrief"></div><div id="dSess"></div>
+  <div id="dBrief"></div>${reqHtml(w)}<div id="dSess"></div>
   <div class="card"><div class="row" style="align-items:flex-end"><b>${esc(FL[e.stage])}</b><span class="big" style="font-size:28px">${isOffer(w)?'<span class="meta" style="font-weight:600">النسبة تبدأ بعد الدفع</span>':p+'%'}</span></div>${isOffer(w)?'':bar(p,s)}
   <div class="meta">${w.cancelled_at?'ملغي':esc(dlText(e))}${!w.cancelled_at&&e.stage==='done'?(apv(w)?' · اعتمده الشيخ '+fmtD(d.approved):' · بانتظار اعتماد الشيخ'):''}${open&&e.dl?' · آخر موعد '+fmtD(e.dl):''}${e.stage==='rejected'&&w.flow.reason?' · '+esc(w.flow.reason):''}</div>
   <ul class="track">${track}</ul>
@@ -1585,7 +1594,7 @@ function stepsBody(w){
   return`<div class="row" style="justify-content:flex-start"><span class="pill type">${esc(typeL(w.type))}</span>${pill(w,s)}</div>
   <h2 style="font-size:19px;margin:10px 0 2px;line-height:1.5">${esc(w.title)}</h2><div class="meta">${esc(w.client||'—')}</div>
   <div class="info"><div><small>تاريخ الاستلام</small><b>${fmtD(w.received)}</b></div><div><small>موعد التسليم</small><b>${fmtD(w.due)}</b></div><div><small>رقم القضية / المرجع</small><b>${esc(w.ref||'—')}</b></div><div><small>${w.code?'الرقم المرجعي':'الجلسة القادمة'}</small><b dir="${w.code?'ltr':'rtl'}">${w.code?esc(w.code):fmtD(w.hearing)}</b></div></div>
-  <div id="dBrief"></div><div id="dSess"></div>
+  <div id="dBrief"></div>${reqHtml(w)}<div id="dSess"></div>
   <div class="card" style="margin:0"><div class="row" style="align-items:flex-end"><b>نسبة الإنجاز</b><span class="big" style="font-size:28px">${p}%</span></div>${bar(p,s)}<div class="meta">${st.filter(x=>x.done).length} من ${st.length} مراحل مكتملة${w.completed_at?' · اكتمل '+fmtD(toISO(parseTS(w.completed_at))):''}</div>
   <ul class="steps">${st.map((x,i)=>`<li class="${x.done?'d':''}"><button class="chk ${x.done?'on':''}" data-step="${i}">${x.done?IC.check:''}</button><span class="t"${i===ds?' data-docs="1" role="button" tabindex="0" style="cursor:pointer"':''}><span>${esc(x.t)}</span>${i===ds&&dl?`<b class="by" style="color:var(--red)">${dl} متأخر</b>`:''}${x.done&&x.at?`<span class="by">${x.by?esc(nm(x.by))+' · ':''}${fmtDT(x.at)}</span>`:''}</span>${i===ds?'<button class="dgo" data-docs="1" aria-label="فتح طلبات المستندات">‹</button>':''}<button class="rm" data-rmstep="${i}">×</button></li>`).join('')||'<li class="meta">ما فيه مراحل.</li>'}</ul>${w.type==='fs'&&ds<0?'<button class="abtn alt" data-docs="1">طلبات المستندات</button>':''}</div>`;
 }
@@ -2041,9 +2050,9 @@ async function aiFill(files){
 }
 /* ---------- المساعد الذكي: خانة سؤال ← دالة ai على Supabase ← Claude. يقرأ ويجاوب فقط، ما يعدّل شي ---------- */
 const AI={msgs:[],busy:false,used:null,limit:null};
-function aiCtx(){
+function aiCtx(nb){
   const row=w=>{const d=doneAt(w),k=keyDate(w);return[w.code||'-',w.title||'-',w.client||'-',typeL(w.type),statusOf(w)==='done'&&w.hearing&&w.hearing>=todayISO()?'مكتمل — باقي ما اعتمده القاضي (له جلسة قادمة مؤكدة)':ST[statusOf(w)].l,stageNow(w),isOffer(w)?'عرض سعر (ما بدأ الشغل)':pctOf(w)+'%',w.received||'-',k!=='9'?k:'-',w.hearing||'-',w.ref||'-',d?toISO(new Date(d)):'-'].join(' | ')};
-  return'تاريخ اليوم: '+todayISO()+'\nالموظف اللي يسأل: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال: '+S.works.length+'\nالأعمال (الرمز | العنوان | العميل | النوع | الحالة | المرحلة الحالية | نسبة الإنجاز | تاريخ الاستلام | الموعد أو المهلة | الجلسة القادمة | رقم القضية | تاريخ الإنجاز):\n'+S.works.map(row).join('\n')+aiBriefs();
+  return'تاريخ اليوم: '+todayISO()+'\nالموظف اللي يسأل: '+(S.me?.full_name||'موظف')+'\nعدد الأعمال: '+S.works.length+'\nالأعمال (الرمز | العنوان | العميل | النوع | الحالة | المرحلة الحالية | نسبة الإنجاز | تاريخ الاستلام | الموعد أو المهلة | الجلسة القادمة | رقم القضية | تاريخ الإنجاز):\n'+S.works.map(row).join('\n')+(nb?'':aiBriefs());
 }
 function aiBriefs(){
   const one=x=>String(x||'').replace(/\s+/g,' ').trim();let out='',n=0;
@@ -2056,30 +2065,30 @@ const aiFmt=t=>esc(t).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
 function aiHtml(){
   if(!isDesk())return aiHtmlM();
   const tips=['وش الأعمال المتأخرة؟','وش مواعيد هذا الأسبوع؟','لخّص لي وضع القضايا'];
-  const list=AI.msgs.length?AI.msgs.map(m=>`<div class="aim ${m.role==='user'?'u':'a'}${m.err?' er':''}">${m.role==='user'?esc(m.content):aiFmt(m.content)}</div>`).join(''):`<div class="aie"><b>اسأل عن أعمال المكتب أو اطلب صياغة</b><div class="wrap" style="justify-content:center;margin-top:10px">${tips.map(x=>`<button class="chip" data-aiq="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+  const list=AI.msgs.length?aiMsgs():`<div class="aie"><b>اسأل عن أعمال المكتب أو اطلب صياغة</b><div class="wrap" style="justify-content:center;margin-top:10px">${aiTips().map(x=>`<button class="chip" data-aiq="${esc(x[2]||x[1])}">${esc(x[1])}</button>`).join('')}</div></div>`;
   return`<div class="row" style="margin-bottom:8px"><h2 style="font-size:18px">✨ ABN</h2><span style="display:flex;gap:6px;align-items:center">${AI.msgs.length?'<button class="lnk" data-act="ainew" style="font-size:13px;font-weight:600;color:#8A6A1F">محادثة جديدة</button>':''}<button class="x" data-act="close">×</button></span></div>
-  <div id="aiList">${list}${AI.busy?'<div class="aim a"><span class="aid">يكتب…</span></div>':''}</div>
+  ${aiCase()}<div id="aiList">${list}${AI.busy?'<div class="aim a"><span class="aid">يكتب…</span></div>':''}</div>
   <div class="aibar"><textarea id="aiq" rows="2" maxlength="2000" placeholder="اكتب سؤالك…"${AI.busy?' disabled':''}></textarea><button class="primary" data-act="aisend" style="width:auto;padding:0 18px;margin:0"${AI.busy?' disabled':''}>إرسال</button></div>
-  <div class="meta" style="font-size:11.5px;margin-top:8px;line-height:1.7">سؤالك وقائمة الأعمال ومهمة الخبير وملخص القضايا (بدون التسعير والملاحظات والمحادثات) تنرسل لخدمة Claude. الرد مسودة، راجعه قبل ما تعتمد عليه.${AI.used!=null?' · استخدمت '+AI.used+' من '+AI.limit+' اليوم':''}</div>`;
+  <div class="meta" style="font-size:11.5px;margin-top:8px;line-height:1.7">سؤالك وقائمة الأعمال ومهمة الخبير وملخص القضايا، ومحاضر القضية إذا فتحته من داخلها (بدون التسعير والملاحظات والمحادثات)، تنرسل لخدمة Claude. الرد مسودة، راجعه قبل ما تعتمد عليه.${AI.used!=null?' · استخدمت '+AI.used+' من '+AI.limit+' اليوم':''}</div>`;
 }
 function aiDraw(keep){if(!S.sheet||S.sheet.kind!=='ai')return;const q=$('#aiq'),v=keep&&q?q.value:'';$('#panel').innerHTML='<div class="grab"></div>'+aiHtml();const l=$('#aiList');if(l)l.scrollTop=l.scrollHeight;const n=$('#aiq');if(n){n.value=v;if(!AI.busy&&isDesk())n.focus()}}
-function openAi(){S.sheet={kind:'ai',full:!isDesk()};openSheet(aiHtml());const l=$('#aiList');if(l)l.scrollTop=l.scrollHeight;if(isDesk()){const n=$('#aiq');if(n)n.focus()}}
+function openAi(id){aiUse(id);S.sheet={kind:'ai',full:!isDesk()};openSheet(aiHtml());const l=$('#aiList');if(l)l.scrollTop=l.scrollHeight;if(isDesk()){const n=$('#aiq');if(n)n.focus()}}
 async function aiSend(text){
   if(AI.busy)return;const q=$('#aiq');const t=String(text!=null?text:(q?q.value:'')).trim().slice(0,2000);if(!t)return;
-  AI.msgs.push({role:'user',content:t});AI.busy=true;if(q)q.value='';aiDraw();
+  const M=AI.msgs;M.push({role:'user',content:t});AI.busy=true;if(q)q.value='';aiDraw();
   let out=null,err='تعذر الوصول لـ ABN، تأكد من الاتصال وحاول مرة ثانية';
   try{
     const tok=(await sb.auth.getSession()).data.session?.access_token;
-    const hist=AI.msgs.filter(m=>!m.err).slice(-12);while(hist.length&&hist[0].role!=='user')hist.shift();
-    const r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({messages:hist.map(m=>({role:m.role,content:m.content})),context:aiCtx()})});
+    const hist=M.filter(m=>!m.err).slice(-12),cx=await aiCtx2();while(hist.length&&hist[0].role!=='user')hist.shift();
+    const r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({messages:hist.map(m=>({role:m.role,content:m.content+aiLog(m)})),context:cx,v:2})});
     const j=await r.json().catch(()=>null);
     if(r.ok&&j&&j.text){out=j.text;AI.used=j.used;AI.limit=j.limit}
     else if(r.status===429)err='وصلت الحد اليومي للأسئلة ('+((j&&j.limit)||60)+'). جرّب بكرة.';
     else if(r.status===401)err='انتهت الجلسة، سجّل دخولك من جديد.';
     else if(j&&j.error==='ai')err='خدمة الذكاء الاصطناعي ما ردّت (ممكن الرصيد خلص أو المفتاح انتهى). كلّم حسام.';
-  }catch(e){}
+  }catch(e){if(e&&e.m)err=e.m}
   AI.busy=false;
-  if(out)AI.msgs.push({role:'assistant',content:out});else{AI.msgs.pop();AI.msgs.push({role:'user',content:t,err:true},{role:'assistant',content:err,err:true})}
+  if(out)M.push(aiTake(out));else{M.pop();M.push({role:'user',content:t,err:true},{role:'assistant',content:err,err:true})}
   aiDraw(true);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='aiq'&&isDesk()){e.preventDefault();aiSend()}});
@@ -2225,7 +2234,7 @@ function flowBodyM(w){
   const rw=(l,v,x)=>'<div class="mrw"><span>'+l+'</span><b'+(x||'')+'>'+v+'</b></div>',tags=b?BTOG.filter(([k])=>b[k]).map(([,l])=>'<span class="pill type">'+l+'</span>').join(' '):'';
   const pr=b?(b.price!=null&&b.price!==''?rw('التسعير',nf(b.price)+' ريال'):'')+(b.amount!=null&&b.amount!==''?rw('مبلغ النزاع',nf(b.amount)+' ريال'):'')+(b.exp?rw('سنوات الخبرة المطلوبة',esc(b.exp)):'')+rw('حجم المستندات',BSZ[b.docs]||'—')+(b.parties?rw('عدد الأطراف',esc(b.parties)):'')+(b.years?rw('السنوات المالية',esc(b.years)):''):'';
   const dates=FDATES.map(([k,l])=>{const v=k==='received'?w.received:d[k],miss=open&&NEED[k]&&idx>=NEED[k]&&!v;return'<div class="drow '+(miss?'miss':'')+'"><label>'+esc(l)+(miss?' — ناقص':'')+'</label><input type="date" data-fdate="'+k+'" value="'+esc(v)+'"><button type="button" class="dclr" data-clr="1">مسح</button></div>'}).join('');
-  return'<div class="ds ds-main">'+cancelBanner(w)+'<div class="card mstg"><div class="r1"><b>'+esc(FL[e.stage])+'</b><em class="'+(statusOf(w)==='late'?'lt':'')+'">'+(w.cancelled_at?'ملغي':e.stage==='done'?'':esc(dlText(e)))+'</em></div>'+(e.stage==='rejected'?'':mseg(w))+'<div class="r2"><span>'+esc(tail)+'</span>'+(e.base==='rejected'?'':'<button data-act="mstx" aria-expanded="'+!!sh.stx+'">'+(sh.stx?'إخفاء':'كل المراحل')+'</button>')+'</div>'+(sh.stx&&e.base!=='rejected'?'<ul class="mstl">'+li+'</ul>':'')+acts+'</div><div id="dBrief"></div><div class="mtl" id="mTiles"></div></div>'
+  return'<div class="ds ds-main">'+cancelBanner(w)+'<div class="card mstg"><div class="r1"><b>'+esc(FL[e.stage])+'</b><em class="'+(statusOf(w)==='late'?'lt':'')+'">'+(w.cancelled_at?'ملغي':e.stage==='done'?'':esc(dlText(e)))+'</em></div>'+(e.stage==='rejected'?'':mseg(w))+'<div class="r2"><span>'+esc(tail)+'</span>'+(e.base==='rejected'?'':'<button data-act="mstx" aria-expanded="'+!!sh.stx+'">'+(sh.stx?'إخفاء':'كل المراحل')+'</button>')+'</div>'+(sh.stx&&e.base!=='rejected'?'<ul class="mstl">'+li+'</ul>':'')+acts+'</div><div id="dBrief"></div>'+reqHtml(w)+'<div class="mtl" id="mTiles"></div></div>'
   +'<div class="ds ds-min"><div id="dSess"></div></div><div class="ds ds-time">'+(timeline(w)||'<div class="card meta">ما فيه تواريخ كافية لعرض الخط الزمني.</div>')+'</div>'
   +'<div class="ds ds-data"><div class="card" style="padding:4px 18px!important">'+rw('رقم القضية',esc(w.ref||'—'))+rw('الرقم المرجعي',esc(w.code||'—'),' dir="ltr"')+rw('النوع',esc(typeL(w.type)))+rw('العميل',esc(w.client||'—'))+rw('تاريخ الاستلام',fmtD(w.received))+rw('الجلسة القادمة',fmtD(w.hearing))+'</div>'
   +'<div class="card"><div class="row"><b>التسعير والدراسة</b><button class="chip" data-msub="bedit">'+(b?'تعديل':'إضافة')+'</button></div>'+(pr||'<div class="meta" style="margin-top:8px">ما انكتبت بطاقة الدراسة.</div>')+(tags?'<div class="wrap" style="margin-top:8px">'+tags+'</div>':'')+(b&&b.note?'<div class="meta" style="white-space:pre-wrap;line-height:1.7;margin-top:8px">ملاحظات: '+esc(b.note)+'</div>':'')+(b&&PFLD[w.type]?'<button class="abtn alt" data-act="briefcalc">احسب السعر المقترح</button>':'')+'</div>'
@@ -2283,10 +2292,87 @@ function aiDay(){
   return(td.length?'اليوم عندك '+td.map(x=>x[1]+' «'+x[2].title+'»').join('، ')+'.':'ما عندك شي ينتهي اليوم.')+(nx?' أقرب موعد '+nx[1]+' «'+nx[2].title+'» '+(n===1?'بكرة':'بعد '+nDay(n))+'.':'')+' الأعمال القائمة: '+wk+(of?'، والعروض المعلقة: '+of:'')+'.';
 }
 function aiHtmlM(){
-  const tp=[['list','لخّص لي وضع القضايا'],['clk','وش مواعيد هذا الأسبوع؟'],['chk','وش الأعمال المتأخرة؟']];
-  const list=AI.msgs.length?AI.msgs.map(m=>'<div class="aim '+(m.role==='user'?'u':'a')+(m.err?' er':'')+'">'+(m.role==='user'?esc(m.content):aiFmt(m.content))+'</div>').join(''):'<div class="t1"><b>ملخص اليوم</b>'+esc(aiDay())+'</div><div class="mtp"><b>جرّب تسأل</b>'+tp.map(([i,x])=>'<button data-aiq="'+esc(x)+'"><span class="i">'+MI[i]+'</span>'+esc(x)+'</button>').join('')+'</div>';
-  return'<div id="mHead"><div class="h"><button class="bk" data-act="close" aria-label="إغلاق">'+MI.prev+'</button><div class="tt"><h2>المساعد ABN</h2><p>يعرف أعمال المكتب ومواعيدها</p></div>'+(AI.msgs.length?'<button class="ed" data-act="ainew">جديدة</button>':'')+'</div></div><div id="aiList" class="mai">'+list+(AI.busy?'<div class="aim a"><span class="aid">يكتب…</span></div>':'')+'</div><div class="mab"><textarea id="aiq" rows="1" maxlength="2000" placeholder="اسأل عن أي عمل" aria-label="سؤالك"'+(AI.busy?' disabled':'')+'></textarea><button data-act="aisend" aria-label="إرسال"'+(AI.busy?' disabled':'')+'>'+MI.send+'</button></div><div class="meta" style="font-size:11.5px;line-height:1.6">سؤالك وقائمة الأعمال ومهام الخبير والملخصات (بدون التسعير والمحادثات) تنرسل لخدمة Claude. الرد مسودة، راجعه.'+(AI.used!=null?' استخدمت '+AI.used+' من '+AI.limit+' اليوم.':'')+'</div>';
+  const tp=aiTips(),cw=aiW();
+  const list=AI.msgs.length?aiMsgs():(cw?'':'<div class="t1"><b>ملخص اليوم</b>'+esc(aiDay())+'</div>')+'<div class="mtp"><b>جرّب تسأل</b>'+tp.map(([i,x,q])=>'<button data-aiq="'+esc(q||x)+'"><span class="i">'+MI[i]+'</span>'+esc(x)+'</button>').join('')+'</div>';
+  return'<div id="mHead"><div class="h"><button class="bk" data-act="close" aria-label="إغلاق">'+MI.prev+'</button><div class="tt"><h2>المساعد ABN</h2><p>'+(cw?esc(cw.title):'يعرف أعمال المكتب ومواعيدها')+'</p></div>'+(AI.msgs.length?'<button class="ed" data-act="ainew">جديدة</button>':'')+'</div></div>'+aiCase()+'<div id="aiList" class="mai">'+list+(AI.busy?'<div class="aim a"><span class="aid">يكتب…</span></div>':'')+'</div><div class="mab"><textarea id="aiq" rows="1" maxlength="2000" placeholder="'+(cw?'اسأل عن القضية أو محاضرها':'اسأل، أو قل: أضف مهمة بكرة…')+'" aria-label="سؤالك"'+(AI.busy?' disabled':'')+'></textarea><button data-act="aisend" aria-label="إرسال"'+(AI.busy?' disabled':'')+'>'+MI.send+'</button></div><div class="meta" style="font-size:11.5px;line-height:1.6">سؤالك وقائمة الأعمال ومهام الخبير والملخصات'+(cw?' ومحاضر هذي القضية':'')+' (بدون التسعير والمحادثات) تنرسل لخدمة Claude. الرد مسودة، راجعه.'+(AI.used!=null?' استخدمت '+AI.used+' من '+AI.limit+' اليوم.':'')+'</div>';
 }
+/* ---------- المساعد: يقرأ محاضر القضية المفتوحة ويقترح إجراءات ما تتنفذ إلا بتأكيد ---------- */
+const AIS={};
+function aiUse(id){if(AI.busy)return;const c=id||null;if(c===(AI.case||null))return;AIS[AI.case||'all']=AI.msgs;AI.case=c;AI.msgs=AIS[c||'all']||[]}
+const aiW=()=>AI.case?S.works.find(x=>x.id===AI.case):null;
+const isoOk=d=>{if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;const[y,m,x]=d.split('-').map(Number),t=new Date(y,m-1,x);return y>2000&&y<2100&&t.getMonth()===m-1&&t.getDate()===x};
+async function aiCtx2(){
+  const ty='\n\nأنواع الأعمال في البرنامج: '+Object.values(TYPES).map(x=>x.label).join('، '),w=aiW();
+  if(!w)return aiCtx()+ty+'\nمحاضر الجلسات غير مرفقة هنا. الموظف يفتح القضية ويضغط «اسأل المساعد» عشان تنرفق محاضرها.';
+  const {data,error}=await sb.from('work_sessions').select('*').eq('work_id',w.id).order('created_at',{ascending:true});
+  if(error)throw{m:'تعذر تحميل محاضر القضية، حاول مرة ثانية.'};
+  const cl=x=>String(x||'').replace(/<</g,'‹‹').replace(/>>/g,'››').trim(),b=w.brief&&typeof w.brief==='object'?w.brief:{},o=[];
+  o.push('القضية المفتوحة الحين (سؤال الموظف عنها إلا إذا ذكر غيرها): '+(w.code||'-')+' | '+w.title);
+  if(b.task)o.push('مهمة الخبير (نص القاضي):\n'+cl(b.task));if(b.sum)o.push('ملخص القضية:\n'+cl(b.sum));
+  if(b.exp)o.push('سنوات الخبرة المطلوبة: '+b.exp);if(b.amount)o.push('مبلغ النزاع: '+b.amount+' ريال');
+  if(!isFlow(w)&&(w.steps||[]).length)o.push('المراحل: '+w.steps.map(x=>x.t+(x.done?' (تم)':'')).join('، '));
+  if(Array.isArray(b.req)&&b.req.length)o.push('قائمة طلبات الشيخ المحفوظة:\n'+b.req.map(x=>'- '+cl(x.t)+(x.d?' (تغطى)':' (باقي)')).join('\n'));
+  let left=80000,om=0;const ss=[];for(const x of sessSort(data||[])){const t='<محضر تاريخ="'+(x.sdate||'غير مسجل')+'">\n'+cl(x.body)+'\n</محضر>';if(t.length>left){om++;continue}left-=t.length;ss.push(t)}
+  o.push(ss.length?'محاضر جلسات القضية ('+ss.length+'، من الأحدث للأقدم):\n'+ss.join('\n\n'):'محاضر الجلسات: ما فيه محاضر محفوظة لهذي القضية.');
+  if(om)o.push('تنبيه: فيه '+om+' محاضر ما انرفقت لأنها طويلة. نبّه الموظف.');
+  return aiCtx(true)+ty+'\n\n=====\n'+o.join('\n\n');
+}
+function aiAct(j){
+  let a;try{a=JSON.parse(j)}catch(e){return null}if(!a||typeof a!=='object')return null;
+  const s=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',w=a.code?S.works.find(x=>x.code===a.code&&!x.cancelled_at):null,r={k:a.a,id:w?w.id:null,st:'w'};
+  if(a.a==='hearing'||a.a==='due'){if(!w||!isoOk(a.date)||(a.a==='due'&&isFlow(w)))return null;r.date=a.date;r.old=w[a.a]||null;return r}
+  if(a.a==='task'){r.t=s(a.title,200);if(!r.t||(a.code&&!w))return null;r.date=isoOk(a.due)?a.due:null;return r}
+  if(a.a==='open')return w?r:null;
+  if(a.a==='list'){r.items=(Array.isArray(a.items)?a.items:[]).map(x=>s(x,160)).filter(Boolean).slice(0,15);return w&&w.type==='case'&&r.items.length?r:null}
+  if(a.a==='new'){r.f={title:s(a.title,120),client:s(a.client,120),ref:s(a.ref,40),hearing:isoOk(a.hearing)?a.hearing:'',due:isoOk(a.due)?a.due:''};r.type=(Object.entries(TYPES).find(([,v])=>v.label===s(a.type,60))||['other'])[0];return r.f.title?r:null}
+  return null;
+}
+function aiTake(text){
+  const acts=[];let bad=0,c=String(text).replace(/<<ACT>>([\s\S]*?)<<END>>/g,(_,j)=>{const a=aiAct(j);if(a)acts.push(a);else bad++;return''});
+  if(c.includes('<<ACT>>')){bad++;c=c.replace(/<<ACT>>[\s\S]*$/,'')}c=c.trim();
+  if(!c)c=acts.length?'راجع هذا وأكّده:':'ما قدرت أجهز الطلب.';if(bad)c+='\n\n(فيه إجراء ما قدرت أجهزه، سوّه بنفسك من البرنامج.)';
+  return{role:'assistant',content:c,acts:acts.slice(0,5)};
+}
+const AKL={hearing:'موعد الجلسة',due:'موعد التسليم',task:'مهمة جديدة',new:'عمل جديد',open:'فتح العمل',list:'قائمة طلبات الشيخ'},AST={w:'بانتظار التأكيد',b:'جاري الحفظ',y:'تم التنفيذ',n:'ألغاه الموظف',e:'تعذر التنفيذ'};
+const aiLog=m=>m.acts&&m.acts.length?'\n\n[إجراءات اقترحتها: '+m.acts.map(a=>AKL[a.k]+(a.date?' '+a.date:'')+(a.t?' «'+a.t+'»':'')+' — '+AST[a.st]).join('؛ ')+']':'';
+function aiActHtml(a,mi,i){
+  const w=a.id?S.works.find(x=>x.id===a.id):null,wt=w?esc(w.title):'';let h='<small>'+AKL[a.k]+'</small>',ok='تأكيد';
+  if(a.k==='hearing'||a.k==='due')h+='<b>'+wt+'</b><div>'+(a.old?'من '+fmtD(a.old)+' إلى ':'')+'<b style="display:inline">'+fmtD(a.date)+'</b></div>'+(a.date<todayISO()?'<div class="w">انتبه: هذا التاريخ فات.</div>':'');
+  else if(a.k==='task')h+='<b>'+esc(a.t)+'</b><div>'+(a.date?fmtD(a.date):'بدون موعد')+(w?' · '+wt:'')+'</div>'+(a.date&&a.date<todayISO()?'<div class="w">انتبه: هذا التاريخ فات.</div>':'');
+  else if(a.k==='list'){h+='<b>'+wt+'</b><ol>'+a.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';ok='احفظها في القضية'}
+  else if(a.k==='new'){h+='<b>'+esc(a.f.title)+'</b><div>'+esc([typeL(a.type),a.f.client,a.f.ref].filter(Boolean).join(' · '))+(a.f.hearing?' · جلسة '+fmtD(a.f.hearing):'')+'</div>';ok='افتح النموذج معبّى'}
+  else{h+='<b>'+wt+'</b>';ok='افتح'}
+  const d=mi+':'+i;
+  h+=a.st==='w'||a.st==='e'?(a.st==='e'?'<div class="s e">ما انحفظ. حاول مرة ثانية.</div>':'')+'<div class="bt"><button data-aia="'+d+':y">'+ok+'</button><button data-aia="'+d+':n">إلغاء</button></div>':'<div class="s '+a.st+'">'+(a.st==='y'?(a.k==='new'?'انفتح النموذج، والحفظ منك':'تم ✓'):a.st==='b'?'جاري الحفظ…':'ملغي')+'</div>';
+  return'<div class="aiac">'+h+'</div>';
+}
+function aiMsgs(){return AI.msgs.map((m,mi)=>'<div class="aim '+(m.role==='user'?'u':'a')+(m.err?' er':'')+'">'+(m.role==='user'?esc(m.content):aiFmt(m.content))+'</div>'+(m.role==='assistant'&&!m.err?(m.acts||[]).map((a,i)=>aiActHtml(a,mi,i)).join('')+'<button class="aicp" data-aic="'+mi+'">نسخ</button>':'')).join('')}
+const aiCase=()=>{const w=aiW();return w?'<div class="aict"><b>'+esc(w.title)+'</b><button class="lnk" data-act="aiall" style="font-size:13px">كل الأعمال</button></div>':''};
+function aiTips(){
+  const w=aiW();if(!w)return[['list','لخّص لي وضع القضايا'],['clk','وش مواعيد هذا الأسبوع؟'],['chk','وش الأعمال المتأخرة؟']];
+  return w.type==='case'?[['list','لخّص القضية','لخّص القضية: وش يبي الشيخ، ووش صار في الجلسات، ووين وصلنا'],['clk','جهّزني للجلسة','جهّزني للجلسة الجاية: خلاصة اللي صار، والنقاط المعلقة، والأسئلة المتوقعة من الشيخ والأطراف'],['doc','خطاب طلب مستندات','اكتب خطاب رسمي بطلب المستندات اللي نحتاجها من كل طرف حسب مهمة الخبير والمحاضر'],['chk','قائمة طلبات الشيخ','طلّع قائمة بكل اللي طلبه الشيخ في مهمة الخبير والمحاضر عشان أأشّر على اللي غطيته في التقرير']]:[['list','وين وصلنا في هذا العمل؟'],['doc','اكتب خطاب طلب المستندات الناقصة للعميل']];
+}
+async function aiRun(mi,i,yes){
+  const M=AI.msgs,m=M[mi],a=m&&m.acts&&m.acts[i];if(!a||(a.st!=='w'&&a.st!=='e'))return;
+  if(!yes){a.st='n';aiDraw(true);return}
+  const w=a.id?S.works.find(x=>x.id===a.id):null;if(a.id&&(!w||w.cancelled_at)){toast('العمل ما عاد موجود أو ملغي');a.st='n';aiDraw(true);return}
+  if(a.k==='open'){a.st='y';openDetail(a.id);return}
+  if(a.k==='new'){a.st='y';openWorkForm();S.sheet.type=a.type;S.sheet.steps=[...stepsFor(a.type)];drawForm();const f=$('#wf');for(const k in a.f)if(a.f[k]&&f.elements[k])f.elements[k].value=a.f[k];return}
+  if((a.k==='hearing'||a.k==='due')&&(w[a.k]||null)!==a.old){a.old=w[a.k]||null;toast('الموعد تغيّر من زميلك، راجعه وأكّد مرة ثانية');aiDraw(true);return}
+  a.st='b';aiDraw(true);let ok=false;
+  try{
+    if(a.k==='hearing'||a.k==='due')ok=await updateWork(a.id,{[a.k]:a.date});
+    else if(a.k==='task'){const {data,error}=await sb.from('tasks').insert({title:a.t,work_id:a.id,due:a.date}).select();ok=!error&&!!data&&!!data.length;if(ok){S.tasks=[...S.tasks,data[0]];renderNav()}}
+    else if(a.k==='list'){const b=w.brief&&typeof w.brief==='object'?w.brief:{},old=Array.isArray(b.req)?b.req:[],has=new Set(old.map(x=>x.t)),nb={...b,req:[...old,...a.items.filter(x=>!has.has(x)).map(t=>({t}))]};if(JSON.stringify(nb).length>5600){toast('ما تكفي المساحة: القائمة مع نص المهمة والملخص طويلة. احذف بنود قديمة أو اطلبها أقصر');a.st='w';aiDraw(true);return}ok=await updateWork(a.id,{brief:nb})}
+  }catch(e){}
+  a.st=ok?'y':'e';if(ok)toast('تم الحفظ');aiDraw(true);
+}
+/* قائمة طلبات الشيخ داخل القضية */
+function reqHtml(w){
+  if(w.type!=='case')return'';const r=w.brief&&Array.isArray(w.brief.req)?w.brief.req:[],n=r.filter(x=>x.d).length,ro=!!w.cancelled_at;
+  return(isDesk()?'<button class="abtn alt" data-act="mask" style="margin:0 0 12px">✨ اسأل ABN عن القضية</button>':'')+(r.length?'<div class="card rqc"><div class="row"><b>طلبات الشيخ</b><span class="meta">تغطى '+n+' من '+r.length+'</span></div><ul>'+r.map((x,i)=>'<li class="'+(x.d?'d':'')+'"><button class="chk '+(x.d?'on':'')+'" data-rq="'+i+'" aria-label="تغطى في التقرير" '+(ro?'disabled':'')+'>'+(x.d?IC.check:'')+'</button><span>'+esc(x.t)+'</span>'+(ro?'':'<button class="rm" data-rqx="'+i+'" aria-label="حذف">×</button>')+'</li>').join('')+'</ul></div>':'');
+}
+function reqSet(w,f){const r=(w.brief.req||[]).map(x=>({...x}));const n=f(r);const b={...w.brief,req:n};if(!n.length)delete b.req;return updateWork(w.id,{brief:Object.keys(b).length?b:null})}
 function vHomeDesk(){
   const all=S.works,act=all.filter(w=>!['done','rej','can'].includes(statusOf(w))),by=k=>act.filter(w=>statusOf(w)===k),late=by('late'),nw=by('new').filter(w=>!isOffer(w)),pr=by('prog').filter(w=>!isOffer(w)),offs=act.filter(isOffer),work=act.filter(w=>!isOffer(w));
   const ms=new Date();ms.setDate(1);ms.setHours(0,0,0,0);const pm=new Date(ms);pm.setMonth(pm.getMonth()-1);
@@ -2527,7 +2613,7 @@ let armT=null,factT=0;
 const PREVK={offer:'received',accept:'offer',pay:'accepted',expert:'paid',report:'expert',objection:'report'};
 function arm(btn,label,orig,fn){if(btn.classList.contains('arm')){fn();return}btn.classList.add('arm');btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=orig},3000)}
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-sx],[data-scopy],[data-sdel],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-msub],[data-mgo],[data-mex],[data-calday],[data-ach],[data-aiq]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-sx],[data-scopy],[data-sdel],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-msub],[data-mgo],[data-mex],[data-aia],[data-aic],[data-rq],[data-rqx],[data-calday],[data-ach],[data-aiq]');if(!t)return;
   const d=t.dataset;
   if(d.fopen){fOpen(d.fopen,d.fk==='expense'?'expense':'work',d.fname);return}
   if(d.fdel){arm(t,'تأكيد','حذف',()=>fDel(d.fdel,d.fk==='expense'?'expense':'work'));return}
@@ -2541,6 +2627,9 @@ document.addEventListener('click',async e=>{
     if(d.dhf){DH.f=d.dhf;renderView();return}
   if(d.ach){openAch(d.ach);return}
   if(d.aiq){aiSend(d.aiq);return}
+  if(d.aia){const p=d.aia.split(':');aiRun(+p[0],+p[1],p[2]==='y');return}
+  if(d.aic){const m=AI.msgs[+d.aic];if(m)navigator.clipboard.writeText(m.content.replace(/\*\*/g,'')).then(()=>toast('تم النسخ'),()=>toast('تعذر النسخ'));return}
+  if(d.rq!==undefined||d.rqx!==undefined){const w=S.sheet?.kind==='detail'?S.works.find(x=>x.id===S.sheet.id):null;if(!w||!w.brief)return;if(d.rq!==undefined)reqSet(w,r=>{const x=r[+d.rq];if(x)if(x.d)delete x.d;else x.d=1;return r});else arm(t,'حذف؟','×',()=>reqSet(w,r=>r.filter((_,k)=>k!==+d.rqx)));return}
   if(d.sx){const o=S.sheet.sopen||(S.sheet.sopen=new Set());o.has(d.sx)?o.delete(d.sx):o.add(d.sx);drawSess();return}
   if(d.scopy){const x=(S.sheet.sess||[]).find(y=>y.id===d.scopy);if(x)navigator.clipboard.writeText(x.body).then(()=>toast('تم نسخ النص'),()=>toast('تعذر النسخ'));return}
   if(d.sdel){const id=d.sdel;arm(t,'اضغط مرة ثانية للحذف','حذف',()=>sessDel(id));return}
@@ -2607,7 +2696,8 @@ document.addEventListener('click',async e=>{
     case'mmore':DH.more=!DH.more;renderView();break;
     case'mstx':S.sheet.stx=!S.sheet.stx;refreshDetail();break;
     case'bmore':S.sheet.bmore=!S.sheet.bmore;refreshDetail();break;
-    case'mask':{const mw=S.works.find(x=>x.id===S.sheet?.id);openAi();const q=$('#aiq');if(q&&mw){q.value='بخصوص «'+mw.title+'»: ';q.focus()}break}
+    case'mask':{const mw=S.works.find(x=>x.id===S.sheet?.id);if(mw)openAi(mw.id);break}
+    case'aiall':aiUse(null);aiDraw();break;
     case'achlist':openAchList();break;
     case'aipick':aiPick();break;
     case'spick':sessPick();break;
