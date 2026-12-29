@@ -651,6 +651,13 @@ body,html{background:#FAF8F3}
 .lvb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-bottom:10px;font-size:15px}.lvb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cds .v{background:#8E6BB8}.ce.v{background:#EFE7F7;color:#5B3A82}
 @media(min-width:1000px){.lvw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.lvb{width:auto;min-width:240px}}
+/* ---------- المهام العامة ---------- */
+.gtr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border-top:1px solid #EAE5D9;text-align:right;min-height:64px;cursor:pointer}
+.gtr .m{flex:1;min-width:0}.gtr .m b{display:block;font-size:15px;line-height:23px;font-weight:600;overflow-wrap:anywhere}.gtr .m small{display:block;font-size:13px;line-height:20px;color:#5C6678;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gtr .m small.o{color:var(--red)}.gtr.d .m b{color:#5C6678}
+.gtx{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:14.5px}
+.gtn{border-top:1px solid var(--line);padding:10px 0}.gtn b{font-size:13.5px}.gtn small{font-size:12.5px;color:var(--mute);margin-inline-start:6px}.gtn p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:14px;margin-top:2px}.gtn.k b{color:var(--green)}
+#tkSegs .chip{min-height:40px}
+.gtr .m b+small{white-space:normal}
 </style>
 </head>
 <body>
@@ -681,7 +688,7 @@ body,html{background:#FAF8F3}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
-const APP_V='2026.12.29.2';
+const APP_V='2026.12.29.3b';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -831,7 +838,7 @@ async function load(){
     if(!bad){S.stale=false;saveCache()}
     S.me=S.profiles.find(x=>x.id===myId())||null;S.loaded=true;
     if(!m.error){if(S.sheet?.kind==='detail')markSeen(S.sheet.id);if(gOn())markSeenG()}
-    renderAll();openPending();if(S.tab==='exp')loadExp();loadLv();
+    renderAll();openPending();if(S.tab==='exp')loadExp();loadLv();loadGt();
     if(isAdmin()&&Date.now()-(+ls('abn_gc')||0)>7*864e5){ls('abn_gc',String(Date.now()));fGc()}
     if(S.sheet?.kind==='detail')loadAct(S.sheet.id);
   }finally{loadBusy=false;loadAt=Date.now();if(loadAgain){loadAgain=false;loadSoon()}}
@@ -839,12 +846,12 @@ async function load(){
 const loadSoon=()=>{clearTimeout(loadTimer);loadTimer=setTimeout(load,300)};
 function startApp(){
   splashOff();$('#login').classList.add('hidden');['#app','#tabs'].forEach(s=>$(s).classList.remove('hidden'));
-  S.loaded=false;S.stale=false;Object.assign(LV,{bal:null,req:[],off:[],err:false,busy:false});
+  S.loaded=false;S.stale=false;Object.assign(LV,{bal:null,req:[],off:[],err:false,busy:false});Object.assign(GT,{rows:null,notes:[],err:false,busy:false});
   const c=readCache();
   if(c){S.works=c.works;S.trash=c.trash||[];S.anns=c.anns||[];S.profiles=c.profiles;S.msgs=c.msgs||[];S.tpl=c.tpl||{};S.tasks=c.tasks||[];syncTypes(true);S.me=S.profiles.find(x=>x.id===myId())||null;S.loaded=true;S.stale=true}
   renderAll();load();pushSync();checkVersion();
   if(channel)sb.removeChannel(channel);
-  channel=sb.channel('abn-web').on('postgres_changes',{event:'*',schema:'public',table:'works'},loadSoon).on('postgres_changes',{event:'*',schema:'public',table:'announcements'},loadSoon).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},onMsg).on('postgres_changes',{event:'*',schema:'public',table:'msg_reads'},onRead).on('postgres_changes',{event:'*',schema:'public',table:'general_reads'},()=>{if(gOn())loadGReads()}).on('postgres_changes',{event:'*',schema:'public',table:'expenses'},expSoon).on('postgres_changes',{event:'*',schema:'public',table:'leave_balances'},lvSoon).on('postgres_changes',{event:'*',schema:'public',table:'leave_requests'},lvSoon).on('postgres_changes',{event:'*',schema:'public',table:'expense_files'},expSoon).on('postgres_changes',{event:'*',schema:'public',table:'work_files'},filesSoon).on('postgres_changes',{event:'*',schema:'public',table:'doc_requests'},docsSoon).subscribe();
+  channel=sb.channel('abn-web').on('postgres_changes',{event:'*',schema:'public',table:'works'},loadSoon).on('postgres_changes',{event:'*',schema:'public',table:'announcements'},loadSoon).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},onMsg).on('postgres_changes',{event:'*',schema:'public',table:'msg_reads'},onRead).on('postgres_changes',{event:'*',schema:'public',table:'general_reads'},()=>{if(gOn())loadGReads()}).on('postgres_changes',{event:'*',schema:'public',table:'expenses'},expSoon).on('postgres_changes',{event:'*',schema:'public',table:'leave_balances'},lvSoon).on('postgres_changes',{event:'*',schema:'public',table:'leave_requests'},lvSoon).on('postgres_changes',{event:'*',schema:'public',table:'team_tasks'},gtSoon).on('postgres_changes',{event:'*',schema:'public',table:'team_task_notes'},gtSoon).on('postgres_changes',{event:'*',schema:'public',table:'expense_files'},expSoon).on('postgres_changes',{event:'*',schema:'public',table:'work_files'},filesSoon).on('postgres_changes',{event:'*',schema:'public',table:'doc_requests'},docsSoon).subscribe();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.session){if(!loadBusy&&Date.now()-loadAt>4000)load();if(Date.now()-verAt>4000)checkVersion();if(gOn())loadGChat();if(S.sheet?.kind==='detail')loadChat(S.sheet.id)}});
 
@@ -999,7 +1006,7 @@ function tkRow(x){
   return`<div class="tk ${x.done?'done':''}"><button class="chk ${x.done?'on':''}" data-tdone="${esc(x.id)}" aria-label="${x.done?'إرجاع المهمة':'إنجاز المهمة'}">${x.done?IC.check:''}</button><div style="flex:1;min-width:0"><p>${esc(x.title)}</p>${bits.length?`<small>${bits.join(' · ')}</small>`:''}</div><button class="dclr" data-tdel="${esc(x.id)}">حذف</button></div>`;
 }
 function drawTasks(){
-  const el=$('#tlist');if(!el)return;tkDate();
+  const el=$('#tlist');if(!el)return;tkDate();drawTkSegs();
   const sw=$('#tk_w');if(sw&&document.activeElement!==sw){const v=sw.value;sw.innerHTML=tkWorkOpts(v)}
   const t=todayISO(),o=tkOpen().sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||tsMs(a.created_at)-tsMs(b.created_at)),dn=S.tasks.filter(x=>x.done).sort((a,b)=>tsMs(b.done_at||b.created_at)-tsMs(a.done_at||a.created_at));
   let h=`<div class="sec"><h2>المهام المفتوحة (${o.length})</h2></div>`;
@@ -1188,7 +1195,7 @@ if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message
 /* فتح عمل من إشعار */
 let pendOpen=(location.hash.match(/^#w-(.+)$/)||[])[1]||null;
 function openPending(){
-  if(!pendOpen||!S.loaded)return;const id=pendOpen;pendOpen=null;if(id==='leave'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(S.sheet)closeSheet();S.tab='leave';renderAll();loadLv();return}
+  if(!pendOpen||!S.loaded)return;const id=pendOpen;pendOpen=null;if(id==='leave'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(S.sheet)closeSheet();S.tab='leave';renderAll();loadLv();return}if(id==='gtask'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(S.sheet)closeSheet();S.tab='tasks';S.tkSeg='gen';renderAll();loadGt();return}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   if(S.works.some(w=>w.id===id)){S.tab='works';renderAll();openDetail(id)}
 }
@@ -1339,7 +1346,7 @@ function renderAll(){if(!S.session)return;renderTop();renderNav();renderView();i
 function renderTop(){
   document.body.dataset.pg=S.tab;
   const h=new Date().getHours();const first=(S.me?.full_name||'').split(' ')[0];
-  const head={home:[(h<12?'صباح الخير':'مساء الخير')+(first?'، '+(S.me?.title?S.me.title+' ':'')+first:''),fmtD(todayISO())],works:['الأعمال والقضايا','تابع إنجاز كل عملية بمراحلها'],ann:['التواصل','تعاميم الإدارة ومحادثة عامة لكل المكتب'],tasks:[isDesk()?'مهامي':'مهامي والعهد','قائمة خاصة بك، ما يشوفها غيرك'],exp:isDesk()?['العهد','سجّل العهدة وأرفق فاتورتها']:['مهامي والعهد','العهدة والمصاريف'],leave:[isDesk()?'الإجازات':'مهامي والعهد',lvMgr()?'طلبات وأرصدة الموظفين':'رصيدك وطلباتك']}[S.tab];
+  const head={home:[(h<12?'صباح الخير':'مساء الخير')+(first?'، '+(S.me?.title?S.me.title+' ':'')+first:''),fmtD(todayISO())],works:['الأعمال والقضايا','تابع إنجاز كل عملية بمراحلها'],ann:['التواصل','تعاميم الإدارة ومحادثة عامة لكل المكتب'],tasks:[isDesk()?'مهامي':'مهامي والعهد',S.tkSeg==='gen'?'مهام يوزعها المدير وتظهر للكل':'قائمة خاصة بك، ما يشوفها غيرك'],exp:isDesk()?['العهد','سجّل العهدة وأرفق فاتورتها']:['مهامي والعهد','العهدة والمصاريف'],leave:[isDesk()?'الإجازات':'مهامي والعهد',lvMgr()?'طلبات وأرصدة الموظفين':'رصيدك وطلباتك']}[S.tab];
   $('#top').innerHTML=`<div class="bgN">N</div><div class="brand"><div class="logo">N</div><div><b>ABN</b><small>for professional advisory</small></div><button class="qkb" data-act="qk" aria-label="بحث سريع">🔍 بحث سريع <kbd>Ctrl K</kbd></button><button class="avatar setb aib" data-act="ai" aria-label="مساعد ABN"><span class="gem">✨</span><svg class="gsv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/></svg><span class="sl">ABN</span></button><button class="avatar setb" data-act="account" aria-label="الإعدادات"><span class="gem">⚙️</span><svg class="gsv" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span class="sl">الإعدادات</span></button></div><div class="hello"><p>${esc(head[1])}</p><h1>${esc(head[0])}${S.tab==='home'&&S.loaded?achChip():''}</h1></div>`;
   $('#fab').classList.toggle('hidden',!(S.loaded&&S.tab!=='tasks'&&S.tab!=='leave'&&(S.tab!=='ann'||(isAdmin()&&S.annSeg==='ann'))));
   document.body.classList.toggle('nofab',$('#fab').classList.contains('hidden'));
@@ -1347,7 +1354,7 @@ function renderTop(){
 function unread(){const seen=+(ls('abn_ann_seen')||0);return S.anns.filter(a=>a.created_by!==myId()&&tsMs(a.created_at)>seen).length}
 function renderNav(){
   const u=(S.tab==='ann'&&S.annSeg==='ann'?0:unread())+(gOn()?0:unreadG().length);const cu=S.works.reduce((n,w)=>n+unreadOf(w.id).length,0);
-  const tn=tkOpen().length;const ln=lvPend().length;if(S.tab==='tasks'||S.tab==='exp'||S.tab==='leave')S.lastTE=S.tab;
+  const tn=tkOpen().length+gtMine().length;const ln=lvPend().length;if(S.tab==='tasks'||S.tab==='exp'||S.tab==='leave')S.lastTE=S.tab;
   $('#tabs').innerHTML=[['home','الرئيسية'],['works','الأعمال'],['tasks','مهامي'],['exp','العهد'],['leave','الإجازات'],['ann','التواصل']].map(([k,l])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${IC[k]}${l}${k==='tasks'&&tn?`<span class="badge" style="background:var(--navy)">${tn}</span>`:''}${k==='leave'&&ln?`<span class="badge">${ln}</span>`:''}${k==='ann'&&u?`<span class="badge">${u}</span>`:''}${k==='works'&&cu?`<span class="badge">${cu}</span>`:''}</button>${k==='works'?'<span class="tsp" aria-hidden="true"></span>':''}${k==='exp'?`<button data-tab="${ln?'leave':S.lastTE||'tasks'}" class="tcomb ${S.tab==='tasks'||S.tab==='exp'||S.tab==='leave'?'on':''}">${IC.tasks}مهامي والعهد${ln?`<span class="badge">${ln}</span>`:tn?`<span class="badge" style="background:var(--navy)">${tn}</span>`:''}</button>`:''}`).join('')+(S.me?`<button class="me" data-act="account" aria-label="الحساب والإعدادات"><i>${esc((S.me.full_name||'؟').trim().charAt(0))}</i><span>${esc(S.me.full_name||'')}<small>${isAdmin()?'مدير':'موظف'} · الإعدادات</small></span></button>`:'');
 }
 function installTip(){
@@ -1363,7 +1370,7 @@ function renderView(){
   const n=S.err?`<div class="notice">${esc(S.err)}</div>`:S.stale?'<div class="stl">جاري تحديث البيانات…</div>':'';
   if(S.tab==='home')v.innerHTML=n+installTip()+vHome();
   else if(S.tab==='works'){if($('#q')&&$('#list')&&$('#errn')){$('#errn').innerHTML=n;drawList()}else{v.innerHTML='<div id="errn">'+n+'</div>'+vWorksShell();drawList()}}
-  else if(S.tab==='tasks'){if($('#tk_t')&&$('#tlist'))drawTasks();else{v.innerHTML=n+teSeg()+vTasksShell();drawTasks()}}
+  else if(S.tab==='tasks'){if(S.tkSeg==='gen'){if($('#gtBox'))drawTkSegs();else v.innerHTML=n+teSeg()+tkSegs()+'<div id="gtBox"></div>';drawGt()}else if($('#tk_t')&&$('#tlist')){drawTkSegs();drawTasks()}else{v.innerHTML=n+teSeg()+tkSegs()+vTasksShell();drawTasks()}}
   else if(S.tab==='exp'){if(!($('#expTop')&&$('#expList')))v.innerHTML=n+teSeg()+vExpShell();drawExp()}
   else if(S.tab==='leave'){v.innerHTML=n+teSeg()+'<div id="lvBox"></div>';drawLv()}
   else if(S.annSeg==='chat'){if($('#gmsg')&&$('#gChat')){const sg=$('#asegs');if(sg)sg.innerHTML=annSegs();drawGChat(false)}else{v.innerHTML=n+'<div id="asegs">'+annSegs()+'</div>'+vGChat();drawGChat(true)}}
@@ -2570,6 +2577,88 @@ function lvAct(a,t){
   else if(a==='lvno'&&sh?.kind==='lvreq')arm(t,'تأكيد عدم الموافقة','عدم الموافقة',()=>lvRpc('leave_decide',{p_id:sh.id,p_ok:false,p_days:null,p_reason:$('#lv_r').value.trim()||null},'انحفظ القرار',t));
   else if(a==='lvbsave'&&sh?.kind==='lvbal'){const n=lvInt($('#lv_y').value,90),pv=$('#lv_p').value.trim(),c=pv===''?null:lvInt(pv,200);if(n==null||(pv!==''&&c==null)||$('#lv_p').validity.badInput){toast('اكتب الأيام رقم صحيح بدون كسور');return}lvRpc('leave_set_balance',{p_user:sh.u,p_year:sh.y,p_annual:n,p_carried:c},'انحفظ الرصيد',t)}
 }
+/* ---------- المهام العامة: المدير يوزعها، الكل يشوفها، والمكلّف يحدّثها أو ينهيها ---------- */
+const GT={rows:null,notes:[],err:false,done:false,busy:false};
+const gtOpen=()=>(GT.rows||[]).filter(x=>!x.done_at),gtMine=()=>gtOpen().filter(x=>x.assignee===myId()),gtCan=x=>lvMgr()||x.assignee===myId();
+let gtT=null;const gtSoon=()=>{clearTimeout(gtT);gtT=setTimeout(()=>{if(S.session)loadGt()},400)};
+async function loadGt(){
+  const uid=myId(),[a,b]=await Promise.all([sb.from('team_tasks').select('*').is('deleted_at',null).order('created_at',{ascending:false}).limit(300),sb.from('team_task_notes').select('*').order('created_at',{ascending:false}).limit(900)]);
+  if(!S.session||myId()!==uid)return;
+  GT.err=!!(a.error||b.error);if(!a.error)GT.rows=a.data||[];if(!b.error)GT.notes=b.data||[];
+  renderNav();
+  if(S.sheet?.kind==='gt'){gtRefresh();return}
+  if(!S.sheet&&S.tab==='tasks'){drawTkSegs();if(S.tkSeg==='gen')drawGt()}
+}
+function tkSegs(){const n=tkOpen().length,g=lvMgr()?gtOpen().length:gtMine().length,c=(k,l,x)=>'<button class="chip '+((S.tkSeg||'me')===k?'on':'')+'" data-tkseg="'+k+'">'+l+(x?' ('+x+')':'')+'</button>';return'<div class="wrap" id="tkSegs">'+c('me','مهام خاصة',n)+c('gen','مهام عامة',g)+'</div>'}
+function drawTkSegs(){const e=$('#tkSegs');if(e)e.outerHTML=tkSegs()}
+const gtLast=id=>GT.notes.find(n=>n.task_id===id),GTK={note:'',done:'أنهى المهمة',reopen:'أعاد فتح المهمة'};
+function gtRow(x){
+  const t=todayISO(),l=gtLast(x.id),od=!x.done_at&&x.due&&x.due<t;
+  return'<div class="gtr'+(x.done_at?' d':'')+'" data-gt="'+esc(x.id)+'" role="button" tabindex="0"><span class="m"><b>'+esc(x.title)+'</b><small class="'+(od?'o':'')+'">'+(x.assignee===myId()?'عليك':esc(nm(x.assignee)))+(x.done_at?' · انتهت '+fmtD(toISO(parseTS(x.done_at))):x.due?' · '+(od?'فات موعدها ':x.due===t?'موعدها اليوم':'الموعد ')+(x.due===t?'':fmtD(x.due)):'')+'</small>'+(l?'<small>'+esc(nm(l.author))+': '+esc(l.body||GTK[l.kind])+'</small>':'')+'</span><span class="pill '+(x.done_at?'st-done':l&&l.kind==='note'?'st-prog':'st-new')+'">'+(x.done_at?'انتهت':l&&l.kind==='note'?'فيها تحديث':'مفتوحة')+'</span></div>';
+}
+function drawGt(){
+  const el=$('#gtBox');if(!el)return;
+  if(GT.rows==null){el.innerHTML=GT.err?'<div class="notice">تعذر تحميل المهام العامة. تأكد من الاتصال.</div>':'<div class="card"><div class="spin"></div></div>';return}
+  const m=lvMgr(),so=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||tsMs(a.created_at)-tsMs(b.created_at),op=gtOpen().sort(so),me=op.filter(x=>x.assignee===myId()),ot=op.filter(x=>x.assignee!==myId()),dn=GT.rows.filter(x=>x.done_at).sort((a,b)=>tsMs(b.done_at)-tsMs(a.done_at));
+  const box=(t,a)=>a.length?'<div class="lvx"><h2>'+t+' ('+a.length+')</h2>'+a.map(gtRow).join('')+'</div>':'';
+  let h=GT.err?'<div class="notice">تعذر تحديث المهام، المعروض آخر نسخة.</div>':'';
+  if(m)h+='<button class="lvb" data-act="gtnew">'+MI.list+'مهمة عامة جديدة</button>';
+  h+=box('المطلوب منك',me)+box(m?'مهام الموظفين':'مهام الزملاء',ot);
+  if(!op.length)h+=mEmpty('list','ما فيه مهام عامة مفتوحة',m?'أضف مهمة وحدد الموظف، وتظهر للكل.':'إذا أضاف المدير مهمة تطلع هنا للكل.');
+  if(dn.length)h+='<div class="sec"><h2>المنتهية ('+dn.length+')</h2><button class="lnk" data-act="gttog">'+(GT.done?'إخفاء':'عرض')+'</button></div>'+(GT.done?'<div class="lvx">'+dn.slice(0,100).map(gtRow).join('')+'</div>':'');
+  el.innerHTML=h;
+}
+function gtForm(id){
+  if(!lvMgr())return;const x=id?(GT.rows||[]).find(r=>r.id===id):null;S.sheet={kind:'gtform',id:id||null};
+  openSheet(`<div class="row" style="margin-bottom:14px"><h2 style="font-size:18px">${x?'تعديل المهمة':'مهمة عامة جديدة'}</h2><button class="x" data-act="close">×</button></div><div class="f">
+  <div class="fld"><label class="lbl" for="gt_t">العنوان</label><input class="input" id="gt_t" maxlength="200" value="${esc(x?x.title:'')}"></div>
+  <div class="fld"><label class="lbl" for="gt_d">التفاصيل</label><textarea class="input" id="gt_d" maxlength="3000" rows="5">${esc(x?x.details||'':'')}</textarea></div>
+  <div class="fld"><label class="lbl" for="gt_a">الموظف المسؤول</label><select class="input" id="gt_a"><option value="">اختر الموظف</option>${S.profiles.map(p=>`<option value="${esc(p.id)}"${x&&x.assignee===p.id?' selected':''}>${esc(p.full_name||'موظف')}${p.id===myId()?' (أنت)':''}</option>`).join('')}</select></div>
+  <div class="fld"><label class="lbl" for="gt_u">الموعد (اختياري)</label><input class="input" id="gt_u" type="date" value="${esc(x&&x.due||'')}"></div>
+  <button class="abtn" data-act="gtsave">${x?'حفظ التعديل':'إضافة المهمة'}</button></div>`);
+}
+function gtNotes(id){
+  const a=GT.notes.filter(n=>n.task_id===id).sort((p,q)=>tsMs(p.created_at)-tsMs(q.created_at));
+  return'<h2 style="font-size:15.5px;margin-bottom:6px">التحديثات</h2>'+(a.length?a.map(n=>'<div class="gtn'+(n.kind==='done'?' k':'')+'"><b>'+esc(nm(n.author))+(GTK[n.kind]?' · '+GTK[n.kind]:'')+'</b><small>'+fmtDT(n.created_at)+'</small>'+(n.body?'<p>'+esc(n.body)+'</p>':'')+'</div>').join(''):'<div class="meta">ما فيه تحديثات للحين.</div>');
+}
+function openGt(id){
+  const x=(GT.rows||[]).find(r=>r.id===id);if(!x)return;const m=lvMgr(),c=gtCan(x),od=!x.done_at&&x.due&&x.due<todayISO();
+  S.sheet={kind:'gt',id,sig:gtSig(x)};
+  openSheet(`<div class="row" style="margin-bottom:12px;align-items:flex-start"><h2 style="font-size:18px;overflow-wrap:anywhere">${esc(x.title)}</h2><button class="x" data-act="close">×</button></div>
+  <div class="lvk"><div class="row"><span>المسؤول: <b>${x.assignee===myId()?'أنت':esc(nm(x.assignee))}</b></span><span class="pill ${x.done_at?'st-done':'st-new'}">${x.done_at?'انتهت':'مفتوحة'}</span></div>${x.due?`<div${od?' style="color:var(--red)"':''}>${od?'فات موعدها':'الموعد'}: ${fmtD(x.due)}</div>`:''}<div class="meta">أضافها ${esc(nm(x.created_by))} في ${fmtDT(x.created_at)}</div></div>
+  ${x.details?`<div class="card gtx">${esc(x.details)}</div>`:''}
+  <div class="card" id="gtNotes">${gtNotes(id)}</div>
+  ${c?`<div class="f"><div class="fld"><label class="lbl" for="gt_n">${x.done_at?'ملاحظة أو سبب إعادة الفتح':m&&x.assignee!==myId()?'رد أو ملاحظة':'وش سويت؟'}</label><textarea class="input" id="gt_n" maxlength="2000" rows="3" placeholder="${x.done_at?'اختياري لإعادة الفتح':'اكتب التحديث هنا'}"></textarea></div>
+  <button class="abtn alt" data-act="gtnote">حفظ ${m&&x.assignee!==myId()?'الملاحظة':'التحديث'}</button>${x.done_at?'<button class="abtn alt" data-act="gtreopen">إعادة فتح المهمة</button>':'<button class="abtn" data-act="gtdone">انتهت المهمة</button>'}</div>`:'<div class="meta" style="text-align:center;padding:6px">التحديث للموظف المسؤول والمدير.</div>'}
+  ${m?'<div class="acts" style="margin-top:14px"><button class="btn2" data-act="gtedit">تعديل</button><button class="btnd" data-act="gtdel">حذف المهمة</button></div>':''}`);
+}
+const gtSig=x=>[x.title,x.details,x.assignee,x.due,x.done_at].join('|');
+function gtRefresh(){
+  const x=(GT.rows||[]).find(r=>r.id===S.sheet.id);if(!x){if(!GT.err){closeSheet();toast('المهمة انحذفت')}return}
+  if(S.sheet.sig!==gtSig(x)){const v=$('#gt_n')?.value||'',f=document.activeElement?.id==='gt_n';openGt(x.id);const e=$('#gt_n');if(e){e.value=v;if(f)e.focus()}}
+  else{const e=$('#gtNotes');if(e)e.innerHTML=gtNotes(x.id)}
+}
+const GTE={changed:'المهمة تغيّرت، شف آخر حالة',not_found:'المهمة انحذفت',not_allowed:'التحديث للموظف المسؤول والمدير',no_assignee:'اختر الموظف'};
+async function gtRpc(fn,args,msg,btn,then){
+  if(staleStop()||GT.busy)return;GT.busy=true;const tx=btn.textContent;btn.disabled=true;btn.textContent='جاري الحفظ…';
+  let error;try{({error}=await sb.rpc(fn,args))}catch(e){error=e}GT.busy=false;btn.disabled=false;btn.textContent=tx;
+  if(error){const k=Object.keys(GTE).find(k=>String(error.message||'').includes(k));toast(k?GTE[k]:'تعذر الحفظ، ما تغيّر شي');loadGt();return}
+  toast(msg);if(then)then();loadGt();
+}
+function gtAct(a,t){
+  const sh=S.sheet,clr=()=>{const e=$('#gt_n');if(e)e.value=''};
+  if(a==='gtnew')gtForm();
+  else if(a==='gttog'){GT.done=!GT.done;drawGt()}
+  else if(a==='gtsave'&&sh?.kind==='gtform'){const v=$('#gt_t').value.trim(),u=$('#gt_a').value;if(!v){toast('اكتب عنوان المهمة');$('#gt_t').focus();return}if(!u){toast('اختر الموظف');return}gtRpc('gt_save',{p_id:sh.id,p_title:v,p_details:$('#gt_d').value.trim()||null,p_assignee:u,p_due:$('#gt_u').value||null},sh.id?'انحفظ التعديل':'انضافت المهمة',t,()=>{if(S.sheet===sh)closeSheet()})}
+  else if(sh?.kind==='gt'){
+    const b=($('#gt_n')?.value||'').trim();
+    if(a==='gtnote'){if(!b){toast('اكتب التحديث أول');$('#gt_n').focus();return}gtRpc('gt_note',{p_id:sh.id,p_kind:'note',p_body:b},'انحفظ التحديث',t,clr)}
+    else if(a==='gtdone')gtRpc('gt_note',{p_id:sh.id,p_kind:'done',p_body:b||null},'انتهت المهمة، يعطيك العافية',t,clr);
+    else if(a==='gtreopen')gtRpc('gt_note',{p_id:sh.id,p_kind:'reopen',p_body:b||null},'انفتحت المهمة',t,clr);
+    else if(a==='gtedit')gtForm(sh.id);
+    else if(a==='gtdel')arm(t,'تأكيد الحذف','حذف المهمة',()=>gtRpc('gt_delete',{p_id:sh.id},'انحذفت المهمة',t,()=>{if(S.sheet===sh)closeSheet()}));
+  }
+}
   /* ---------- العهد ---------- */
 const money=n=>(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ymNow=()=>todayISO().slice(0,7);
@@ -2764,7 +2853,7 @@ let armT=null,factT=0;
 const PREVK={offer:'received',accept:'offer',pay:'accepted',expert:'paid',report:'expert',objection:'report'};
 function arm(btn,label,orig,fn){if(btn.classList.contains('arm')){fn();return}btn.classList.add('arm');btn.textContent=label;clearTimeout(armT);armT=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=orig},3000)}
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-sx],[data-scopy],[data-sdel],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-msub],[data-mgo],[data-mex],[data-aia],[data-aic],[data-rq],[data-rqx],[data-calday],[data-ach],[data-aiq],[data-lvo],[data-lvb],[data-lvc]');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-sx],[data-scopy],[data-sdel],[data-step],[data-rmstep],[data-rmdraft],[data-st],[data-delann],[data-ftype],[data-fact],[data-clr],[data-tplrm],[data-tplup],[data-tpltype],[data-ctype],[data-csize],[data-ctog],[data-men],[data-restore],[data-purge],[data-tdone],[data-tdel],[data-remdel],[data-aseg],[data-ap],[data-creason],[data-bsz],[data-btog],[data-ty],[data-yr],[data-fopen],[data-fdel],[data-expatt],[data-exppost],[data-expdel],[data-exfrm],[data-docs],[data-docok],[data-docdel],[data-dhf],[data-msub],[data-mgo],[data-mex],[data-aia],[data-aic],[data-rq],[data-rqx],[data-calday],[data-ach],[data-aiq],[data-lvo],[data-lvb],[data-lvc],[data-gt],[data-tkseg]');if(!t)return;
   const d=t.dataset;
   if(d.fopen){fOpen(d.fopen,d.fk==='expense'?'expense':'work',d.fname);return}
   if(d.fdel){arm(t,'تأكيد','حذف',()=>fDel(d.fdel,d.fk==='expense'?'expense':'work'));return}
@@ -2804,6 +2893,9 @@ document.addEventListener('click',async e=>{
   if(d.tplup!==undefined){const i=+d.tplup,a=S.sheet.steps;[a[i-1],a[i]]=[a[i],a[i-1]];drawTpl();return}
   if(d.clr){const i=t.parentElement.querySelector('input[type=date]');if(i&&i.value){i.value='';i.dispatchEvent(new Event('change',{bubbles:true}))}return}
   if(d.tab){if(S.sheet)closeSheet();S.tab=d.tab;if(S.tab==='ann'){if(S.annSeg==='ann')ls('abn_ann_seen',String(Date.now()));else markSeenG()}window.scrollTo(0,0);renderAll();if(S.tab==='ann'&&S.annSeg==='chat')loadGChat();if(S.tab==='exp')loadExp();if(S.tab==='leave')loadLv();return}
+  if(d.tkseg){S.tkSeg=d.tkseg;$('#view').innerHTML='';renderAll();if(d.tkseg==='gen')loadGt();return}
+  if(d.gt){openGt(d.gt);return}
+  if(d.act&&/^gt/.test(d.act)){gtAct(d.act,t);return}
   if(d.lvo){openLvReq(d.lvo);return}
   if(d.lvb){openLvBal(d.lvb);return}
   if(d.lvc){const r=LV.req.find(x=>x.id===d.lvc);if(r)arm(t,'تأكيد الإلغاء',t.textContent,()=>lvRpc('leave_cancel',{p_id:r.id},'تم الإلغاء',t));return}
