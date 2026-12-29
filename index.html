@@ -681,7 +681,7 @@ body,html{background:#FAF8F3}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script>
-const APP_V='2026.12.29.1';
+const APP_V='2026.12.29.2';
 const SUPABASE_URL='https://jlckgijotdfozhvffqxx.supabase.co';
 const SUPABASE_KEY='sb_publishable_6ZQjo2e3Cl-FXgg95-V8bA_uw9eql4a';
 if(!window.supabase){document.body.innerHTML='<div style="padding:60px 24px;text-align:center;font:16px/1.9 system-ui;color:#0B2545"><b>تعذر تحميل التطبيق</b><br>تأكد من اتصال الإنترنت ثم أغلق التطبيق وافتحه من جديد.</div>';throw new Error('supabase library not loaded')}
@@ -1929,14 +1929,32 @@ function sessParse(raw){
   if(!list.length)list.push({d:null,t:txt.slice(0,60000)});
   return{list,cut,err,end};
 }
+/* المحضر الطويل: الخادم يوقف قبل حد الوقت ويرسل <<MORE>>، والبرنامج يطلب التكملة من نفس المكان */
+function sessJoin(a,b){
+  b=b.replace(/^\s+/,'');if(!a)return b;if(/^انتهى[.،]?\s*$/.test(b))return a;
+  const hs=a.match(/^#{2,3}\s*جلسة[^\n]*$/gm)||[],h=b.match(/^#{2,3}\s*جلسة[^\n]*(\n+|$)/);
+  if(h&&hs.length&&hs[hs.length-1].trim()===h[0].trim())b=b.slice(h[0].length);
+  const e=a.replace(/\s+$/,'');for(let n=Math.min(800,b.length,e.length);n>=20;n--)if(e.endsWith(b.slice(0,n))){b=b.slice(n);break}
+  return a+(/\n$/.test(a)?b.replace(/^\n+/,''):b);
+}
+const sessClean=t=>t.replace(/\n?<<[A-Z]*(>>?)?/g,'');
 async function aiMinutes(images,prog){
-  const tok=(await sb.auth.getSession()).data.session?.access_token;
-  const r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({mode:'minutes',images})});
-  if(!r.ok){const j=await r.json().catch(()=>null);return{st:r.status,j,list:[]}}
-  let raw='';
-  if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const{done,value}=await rd.read();if(done)break;raw+=dec.decode(value,{stream:true});if(prog)prog(raw.replace(/<<[A-Z]+>>/g,'').length)}}
-  else raw=await r.text();
-  return{st:200,...sessParse(raw)};
+  let raw='',bad=0;
+  for(let k=0;k<8;k++){
+    const tok=(await sb.auth.getSession()).data.session?.access_token;let part='',r=null;
+    if(raw){const i=raw.lastIndexOf('\n'),j=raw.lastIndexOf(' '),c=i>0&&raw.length-i<1500?i+1:j>0?j+1:raw.length;raw=raw.slice(0,c)}
+    try{
+      r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({mode:'minutes',v:2,images,...(raw?{done:raw.slice(-3000),heads:(raw.match(/^#{2,3}\s*جلسة[^\n]*$/gm)||[]).join(' | ').slice(0,900)}:{})})});
+      if(!r.ok){if(!raw){const j=await r.json().catch(()=>null);return{st:r.status,j,list:[]}}break}
+      if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const{done,value}=await rd.read();if(done)break;part+=dec.decode(value,{stream:true});if(prog)prog(raw.length+sessClean(part).length)}}
+      else part=await r.text();
+    }catch(e){}
+    const fin=/<<END>>/.test(part)&&!/<<(MORE|ERR)>>/.test(part),tx=sessClean(part);
+    raw=sessJoin(raw,tx);
+    if(fin)return{st:200,...sessParse(raw+(/<<CUT>>/.test(part)?'\n<<CUT>>':'')+'\n<<END>>')};
+    if(tx.trim().length<20&&++bad>2)break;
+  }
+  return raw.trim()?{st:200,...sessParse(raw+'\n<<CUT>>\n<<END>>')}:{st:200,list:[],cut:false,err:true,end:false};
 }
 function sessMsg(m){
   if(!m)return'';if(m.st===429)return'وصلت الحد اليومي للأسئلة. جرّب بكرة.';if(m.st===401)return'انتهت الجلسة، سجّل دخولك من جديد.';if(m.st===413)return'حجم الصور كبير. جرّب صور أقل.';
@@ -2053,8 +2071,7 @@ async function aiFill(files){
     st('ABN يقرأ '+images.length+(images.length>2?' صور':' صورة')+' وينسخ المحضر… ياخذ لين دقيقتين، لا تسكّر النافذة.');
     const tok=(await sb.auth.getSession()).data.session?.access_token,sh=S.sheet;let mn=0;
     const mp=aiMinutes(images,n=>{mn=n;st('ABN يقرأ الصور وينسخ المحضر… '+n.toLocaleString('en-US')+' حرف')}).catch(()=>null);
-    const r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({mode:'extract',images})});
-    const j=await r.json().catch(()=>null);
+    let r,j;for(let k=0;k<2;k++){r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({mode:'extract',images})});j=await r.json().catch(()=>null);if(r.ok||!j||j.error!=='parse')break}
     if(!mn)st('عبّيت الخانات، وباقي نسخ المحضر…');
     const m=await mp;if(S.sheet===sh&&m&&m.list&&m.list.length){if(sh.kind==='form')sh.psess=m.list;else if(sh.kind==='detail'){const nw=sessNew(m.list);sh.snew=nw;drawSess()}}
     var mtxt=m?(m.list&&m.list.length?(sh.kind==='form'?' '+sessMsg(m).replace(/\.$/,'')+'، وتنحفظ في «محاضر الجلسات» مع العمل.':' '+sessMsg(m).replace(/\.$/,'')+'، راجعها تحت في «محاضر الجلسات» واحفظها.'):m.st===200&&m.end&&!m.err?'':' '+sessMsg(m)):' تعذر نسخ المحضر.';
@@ -2062,7 +2079,7 @@ async function aiFill(files){
     else if(r.status===429)msg='وصلت الحد اليومي ('+((j&&j.limit)||60)+'). جرّب بكرة.';
     else if(r.status===401)msg='انتهت الجلسة، سجّل دخولك من جديد.';
     else if(r.status===413||(j&&j.error==='big'))msg='حجم الصور كبير. جرّب صور أقل.';
-    else if(j&&j.error==='parse')msg='ABN ما قدر يطلّع الخانات من الصور. جرّب صور أوضح.';
+    else if(j&&j.error==='parse')msg='ABN ما كمّل قراءة الخانات. حاول مرة ثانية، وإذا تكررت قلل عدد الصور.';
     else if(j&&j.error==='ai')msg='خدمة الذكاء الاصطناعي ما ردّت (ممكن الرصيد خلص أو المفتاح انتهى). كلّم حسام.';
   }catch(e){}
   AIX=false;bt(false);st(msg+(typeof mtxt==='string'?mtxt:''));
